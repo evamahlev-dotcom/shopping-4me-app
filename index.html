@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>בוחרים חכם. קונים חכם. — כל ההטבות במקום אחד</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM TOKENS & ANIMATED GRADIENT BORDER
+       ========================================================================= */
+    @property --border-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes rotateBorder {
+      0% { --border-angle: 0deg; }
+      100% { --border-angle: 360deg; }
+    }
+
+    @keyframes spinIcon {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    :root {
+      --bg-page: #FFFFFF;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --border-cool: #E2E8F0;
+      --border-soft: #DCE3EE;
+      --text-navy: #13294B;
+      --text-secondary: #334155;
+      --text-slate: #475569;
+      --text-muted: #64748B;
+      --grad-magenta: #FF2CDF;
+      --grad-blue: #0014FF;
+      --accent-gradient: linear-gradient(135deg, #FF2CDF 0%, #0014FF 100%);
+      --club-btn-gradient: linear-gradient(135deg, #FF94EC 0%, #D99BFF 55%, #9FB4FF 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Rubik', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-navy);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-bleed edge-to-edge top hero banner (+30% generous vertical height) */
+    .hero-banner {
+      width: 100%;
+      background: var(--accent-gradient);
+      color: #FFFFFF;
+      padding: 36px 20px 38px;
+    }
+
+    /* Clean white card surface */
+    .clean-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-cool);
+      border-radius: 18px;
+      box-shadow: 0 2px 12px -4px rgba(19, 41, 75, 0.06);
+    }
+
+    /* Thin 3px gradient accent bar on top of Birthday Benefit card */
+    .birthday-accent-bar {
+      height: 3px;
+      width: 100%;
+      background: var(--accent-gradient);
+    }
+
+    /* Thin (2px) continuously rotating animated gradient border for Top/Best Voucher */
+    .top-voucher-card {
+      border-radius: 18px;
+      border: 2px solid var(--grad-magenta);
+      background-color: #FFFFFF;
+      box-shadow: 0 6px 20px -6px rgba(255, 44, 223, 0.16), 0 4px 12px -4px rgba(0, 20, 255, 0.12);
+    }
+
+    @supports (background: conic-gradient(from 0deg, red, blue)) {
+      .top-voucher-card {
+        border: 2px solid transparent;
+        background-image:
+          linear-gradient(#FFFFFF, #FFFFFF),
+          conic-gradient(from var(--border-angle), #FF2CDF 0deg, #0014FF 180deg, #FF2CDF 360deg);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        animation: rotateBorder 3.6s linear infinite;
+      }
+    }
+
+    /* Soft pink-lavender gradient ONLY for "לפרטים" inside dark navy loyalty strip */
+    .club-details-btn {
+      background-image: var(--club-btn-gradient);
+      color: var(--text-navy);
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 8px -2px rgba(217, 155, 255, 0.45);
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.16s ease;
+    }
+
+    .club-details-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .club-details-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Small muted placeholder inside search input */
+    #brandSearchInput::placeholder {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Smooth scrollable dropdown container */
+    .brands-dropdown-scroll {
+      max-height: 260px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .brands-dropdown-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .brands-dropdown-scroll::-webkit-scrollbar-track {
+      background: #F8FAFC;
+      border-radius: 9999px;
+    }
+
+    .brands-dropdown-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    .spinning {
+      animation: spinIcon 0.8s linear infinite;
+    }
+
+    .modal-panel {
+      animation: modalPop 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#13294B] min-h-screen pb-10">
+
+  <!-- 1. FULL-BLEED TOP HERO BANNER (+30% HEIGHT) -->
+  <header class="hero-banner" aria-label="כותרת האתר">
+    <div class="max-w-[480px] mx-auto text-center space-y-1.5">
+      <h1 class="text-[26px] sm:text-[28px] font-extrabold tracking-tight text-white leading-tight">
+        בוחרים חכם. קונים חכם.
+      </h1>
+      <p class="text-[14px] font-medium text-white/92">
+        כל ההטבות במקום אחד
+      </p>
+    </div>
+  </header>
+
+  <!-- MAIN MOBILE-FIRST CONTAINER (max-width: 480px centered on desktop) -->
+  <main class="max-w-[480px] mx-auto px-4 pt-4 space-y-4">
+
+    <!-- 2. GOOGLE SHEETS SYNC STATUS CARD -->
+    <section aria-label="סטטוס חיבור לנתונים" class="clean-card px-4 py-3 flex items-center justify-between gap-3">
+      <div class="space-y-0.5 text-right min-w-0">
+        <div id="syncStatusTitle" class="text-[12.5px] font-bold text-[#13294B] leading-snug">
+          טוען נתונים מ-Google Sheets...
+        </div>
+        <div class="text-[11px] font-medium text-[#64748B]">
+          טעינה אחרונה:
+        </div>
+        <div id="syncTimestamp" class="text-[11.5px] font-medium text-[#475569] tabular-nums" dir="ltr">
+          —
+        </div>
+      </div>
+
+      <button
+        id="refreshDataBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-[#F8FAFC] text-[#13294B] text-xs font-semibold cursor-pointer transition active:scale-95 shrink-0"
+      >
+        <svg id="refreshIcon" class="w-3.5 h-3.5 text-[#13294B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>רענון נתונים</span>
+      </button>
+    </section>
+
+    <!-- 3. STATS & VOUCHER PROVIDER FILTER ROW -->
+    <section aria-label="נתוני מאגר וסינון ספקים" class="clean-card px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Dynamic Brand & Voucher Counters ONLY (no 30% max discount stat) -->
+      <div class="flex items-center gap-4 sm:gap-5">
+        <div class="text-right">
+          <div id="statBrandsCount" class="text-xl font-extrabold text-[#13294B] leading-none tabular-nums">
+            —
+          </div>
+          <div class="text-[11px] font-medium text-[#475569] mt-1">
+            מותגים לחיפוש
+          </div>
+        </div>
+
+        <div class="h-7 w-[1px] bg-[#E2E8F0]" aria-hidden="true"></div>
+
+        <div class="text-right">
+          <div id="statVouchersCount" class="text-xl font-extrabold text-[#13294B] leading-none tabular-nums">
+            —
+          </div>
+          <div class="text-[11px] font-medium text-[#475569] mt-1">
+            סוגי שוברים
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Provider Dropdown -->
+      <div class="flex flex-col items-end gap-1 shrink-0 min-w-[126px]">
+        <label for="providerFilterSelect" class="text-[11px] font-semibold text-[#64748B]">
+          ספקי שוברים
+        </label>
+        <select
+          id="providerFilterSelect"
+          aria-label="סינון לפי ספקי שוברים"
+          class="w-full max-w-[155px] rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white px-2.5 py-2 text-xs font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none cursor-pointer transition"
+        >
+          <option value="all">הכל</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 4. MONTHLY BIRTHDAY BENEFIT BANNER (Hidden by default; shown ONLY when a club matches current calendar month) -->
+    <section
+      id="birthdayBannerCard"
+      aria-label="הטבות יום הולדת במועדונים"
+      role="button"
+      tabindex="0"
+      class="hidden clean-card overflow-hidden cursor-pointer hover:border-[#13294B]/35 transition group"
+    >
+      <div class="birthday-accent-bar"></div>
+      <div class="px-4 py-3 flex items-center justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+          <div id="birthdayBannerTitle" class="text-[13.5px] font-bold text-[#13294B] leading-snug">
+            הטבות יום הולדת במועדונים שלך
+          </div>
+          <p id="birthdayBannerSubtitle" class="text-[12px] text-[#475569] truncate">
+            דרים קארד, דלתא, הפנינג
+          </p>
+        </div>
+
+        <span class="text-[12px] font-semibold text-[#13294B] underline underline-offset-2 shrink-0 group-hover:opacity-75">
+          לצפייה בהטבות
+        </span>
+      </div>
+    </section>
+
+    <!-- 5. BRAND SEARCH & SCROLLABLE "כל המותגים" DROPDOWN ("איפה קונים?") -->
+    <section aria-label="חיפוש ובחירת מותג" class="clean-card p-4 space-y-3">
+      <!-- Header Row: "איפה קונים?" on right, small gray underlined "ניקוי" on left -->
+      <div class="flex items-center justify-between">
+        <label for="brandSearchInput" class="text-[17px] font-bold text-[#13294B]">
+          איפה קונים?
+        </label>
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="text-[12.5px] font-medium text-[#64748B] hover:text-[#13294B] underline underline-offset-2 px-1.5 py-1 cursor-pointer transition"
+        >
+          ניקוי
+        </button>
+      </div>
+
+      <!-- Search Input Box -->
+      <div class="relative flex items-center">
+        <span class="absolute right-3.5 text-[#64748B] pointer-events-none" aria-hidden="true">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M21 21l-4.35-4.35"></path>
+          </svg>
+        </span>
+
+        <input
+          id="brandSearchInput"
+          type="text"
+          value=""
+          autocomplete="off"
+          placeholder="חפשי מותג"
+          class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white pr-10 pl-10 py-3 text-[15px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+        />
+
+        <button
+          id="clearSearchInputBtn"
+          type="button"
+          aria-label="נקה טקסט חיפוש"
+          class="hidden absolute left-2.5 text-[#64748B] hover:text-[#13294B] text-xs font-bold p-2 cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Scrollable "כל המותגים" Dropdown Wrapper -->
+      <div id="brandsDropdownWrapper" class="relative">
+        <button
+          id="allBrandsToggleBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="brandsDropdownPanel"
+          class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-slate-100 text-[#13294B] text-sm font-semibold cursor-pointer transition"
+        >
+          <span id="allBrandsToggleLabel" class="truncate">כל המותגים</span>
+          <svg id="allBrandsChevron" class="w-4 h-4 text-[#475569] transition-transform duration-150 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Clean Flat Scrollable Brand List (NO glowing borders, NO category labels) -->
+        <div
+          id="brandsDropdownPanel"
+          class="hidden mt-2 rounded-xl border border-[#DCE3EE] bg-white shadow-sm overflow-hidden"
+        >
+          <div class="flex items-center justify-between px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-medium text-[#64748B]">
+            <span>בחרי מותג מהרשימה</span>
+            <span id="dropdownMatchesCount" class="tabular-nums">0 מותגים</span>
+          </div>
+
+          <div id="brandsDropdownList" class="brands-dropdown-scroll divide-y divide-[#E2E8F0]">
+            <!-- Populated dynamically with incremental scroll loading for 840+ brands -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 & 7. SELECTED BRAND WORKSPACE (Hidden until a brand is clicked) -->
+    <section id="selectedBrandWorkspace" aria-label="פרטי מותג ואפשרויות קנייה" class="hidden space-y-4">
+
+      <!-- Channel Filter Pill Tabs ("כל האפשרויות" | "קנייה אונליין") -->
+      <div class="flex items-center justify-end">
+        <div class="inline-flex rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] p-1" role="tablist" aria-label="סינון ערוץ רכישה">
+          <button
+            id="tabChannelAll"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition bg-[#13294B] text-white"
+          >
+            כל האפשרויות
+          </button>
+          <button
+            id="tabChannelOnline"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569] hover:text-[#13294B]"
+          >
+            קנייה אונליין
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Brand Summary Card (NO category label) -->
+      <div class="clean-card p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="space-y-0.5 min-w-0">
+            <h2 id="selectedBrandName" class="text-[22px] font-extrabold text-[#13294B] leading-tight">
+              —
+            </h2>
+            <p id="selectedBrandAliases" class="hidden text-xs font-normal text-[#64748B] truncate"></p>
+          </div>
+
+          <div class="text-left shrink-0">
+            <div id="selectedBrandMaxDiscount" class="text-[26px] font-extrabold text-[#13294B] leading-none tabular-nums">
+              0%
+            </div>
+            <div class="text-[11px] font-semibold text-[#475569] mt-1">
+              הנחה מקסימלית
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark Navy Loyalty Club Strip(s): Flush-right, NO colored dot, single compact line, soft pink-lavender "לפרטים" button -->
+        <div id="loyaltyClubContainer" class="hidden space-y-2">
+          <!-- Populated dynamically when brand belongs to a loyalty club -->
+        </div>
+      </div>
+
+      <!-- Voucher Options Header -->
+      <div class="flex items-center justify-between px-0.5">
+        <h3 class="text-[16px] font-bold text-[#13294B]">
+          אפשרויות הקנייה שלך
+        </h3>
+        <span id="voucherCountMeta" class="text-[11.5px] font-medium text-[#64748B] tabular-nums"></span>
+      </div>
+
+      <!-- Voucher Cards List -->
+      <ul id="vouchersList" class="space-y-3">
+        <!-- Populated dynamically sorted descending by discount_pct -->
+      </ul>
+
+    </section>
+
+    <!-- Non-blocking Toast Feedback -->
+    <div
+      id="statusToast"
+      role="status"
+      aria-live="polite"
+      class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#13294B] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg whitespace-nowrap"
+    ></div>
+
+  </main>
+
+  <!-- ACCESSIBLE MODAL OVERLAY (Shared for Loyalty Club Details & Birthday Perks) -->
+  <div
+    id="appModalOverlay"
+    class="hidden fixed inset-0 z-50 bg-[#13294B]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="appModalTitle"
+  >
+    <div class="modal-panel clean-card w-full max-w-[420px] max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="birthday-accent-bar shrink-0"></div>
+      <div class="px-5 pt-4 pb-3 flex items-start justify-between gap-3 border-b border-[#E2E8F0] shrink-0">
+        <div class="space-y-1 min-w-0">
+          <span id="appModalBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
+            פירוט
+          </span>
+          <h2 id="appModalTitle" class="text-lg font-extrabold text-[#13294B] leading-snug">
+            —
+          </h2>
+        </div>
+
+        <button
+          id="appModalCloseX"
+          type="button"
+          aria-label="סגירה"
+          class="w-9 h-9 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-slate-100 text-[#13294B] font-bold flex items-center justify-center cursor-pointer shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="appModalBody" class="p-5 space-y-3 text-[13px] text-[#334155] leading-relaxed overflow-y-auto">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
+        <button
+          id="appModalCloseBtn"
+          type="button"
+          class="w-full py-2.5 rounded-xl bg-[#13294B] text-white text-sm font-bold cursor-pointer hover:opacity-95 transition"
+        >
+          סגירה
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONFIGURATION & EMBEDDED REAL SNAPSHOT FALLBACK
+       ========================================================================= */
+    const SPREADSHEET_ID = '17goHkbhZU8XSf2N9LPw8XuTjak89eLvyB-XswJRedEM';
+    const SHEET_NAMES = {
+      vouchers: 'Vouchers_Config',
+      brands: 'Brands_Master',
+      clubs: 'Loyalty_Clubs'
+    };
+    const DROPDOWN_BATCH_SIZE = 60;
+
+    // Embedded offline snapshot matching the live Google Sheets schema
+    const FALLBACK_VOUCHERS = [
+      { voucher_id: 'htz_chef', voucher_name: 'Chef Zone', provider: 'הייטקזון (PRO²)', type: 'דיגיטלי', face_value_nis: 100, actual_cost_nis: 70, discount_pct: 30, monthly_limit_vouchers: 5, monthly_limit_nis: null, notes: 'שוברים של 100 ש"ח; עד 5 שוברים בחודש קלנדרי; מסעדות שף ופרימיום' },
+      { voucher_id: 'b_shopping', voucher_name: 'B-SHOPPING', provider: 'בזק', type: 'מועדון', face_value_nis: 100, actual_cost_nis: 75, discount_pct: 25, monthly_limit_vouchers: null, monthly_limit_nis: 1000, notes: '25% הנחה עד 1,000 ש"ח; 18% מעל 2,000 ש"ח' },
+      { voucher_id: 'love', voucher_name: 'LOVE (קבוצת קסטרו)', provider: 'בזק', type: 'דיגיטלי', face_value_nis: 500, actual_cost_nis: 393, discount_pct: 21.4, monthly_limit_vouchers: null, monthly_limit_nis: null, notes: 'מכובד במותגי קבוצת קסטרו' },
+      { voucher_id: 'htz_allin', voucher_name: 'All-In Zone', provider: 'הייטקזון (PRO²)', type: 'דיגיטלי', face_value_nis: 100, actual_cost_nis: 80, discount_pct: 20, monthly_limit_vouchers: 10, monthly_limit_nis: null, notes: 'שוברים של 100 ש"ח; עד 10 שוברים בחודש קלנדרי; מולטיפס קוד מאוחד' },
+      { voucher_id: 'htz_gift', voucher_name: 'Gift Zone', provider: 'הייטקזון (PRO²)', type: 'דיגיטלי', face_value_nis: 100, actual_cost_nis: 80, discount_pct: 20, monthly_limit_vouchers: 10, monthly_limit_nis: null, notes: 'שוברים של 100 ש"ח; עד 10 שוברים בחודש קלנדרי; מולטיפס מתנות ואופנה' },
+      { voucher_id: 'htz_eat', voucher_name: 'Eat Zone', provider: 'הייטקזון (PRO²)', type: 'דיגיטלי', face_value_nis: 100, actual_cost_nis: 80, discount_pct: 20, monthly_limit_vouchers: 10, monthly_limit_nis: null, notes: 'שוברים של 100 ש"ח; עד 10 שוברים בחודש קלנדרי; מסעדות, בתי קפה וברים' },
+      { voucher_id: 'htz_dreamcard', voucher_name: 'כרטיס דרים קארד (הייטקזון)', provider: 'הייטקזון (PRO²)', type: 'דיגיטלי', face_value_nis: 400, actual_cost_nis: 320, discount_pct: 20, monthly_limit_vouchers: 5, monthly_limit_nis: null, notes: 'שוברים של 100 ש"ח; עד 5 שוברים בחודש קלנדרי; מכובד במותגי דרים קארד' },
+      { voucher_id: 'superpharm', voucher_name: 'סופר-פארם', provider: 'בזק', type: 'פיזי', face_value_nis: 500, actual_cost_nis: 425, discount_pct: 15, monthly_limit_vouchers: null, monthly_limit_nis: null, notes: 'שובר פיזי' },
+      { voucher_id: 'tav_plus', voucher_name: 'תו פלוס (קרפור)', provider: 'בזק', type: 'דיגיטלי', face_value_nis: 500, actual_cost_nis: 432, discount_pct: 13.6, monthly_limit_vouchers: null, monthly_limit_nis: null, notes: 'שובר 1 באונליין קרפור; ללא אלכוהול וסיגריות בתו לייט; בתוקף ל-5 שנים' },
+      { voucher_id: 'rami_levy', voucher_name: 'התו המלא (רמי לוי)', provider: 'בזק', type: 'דיגיטלי', face_value_nis: 500, actual_cost_nis: 442, discount_pct: 11.6, monthly_limit_vouchers: null, monthly_limit_nis: null, notes: 'כולל אונליין, סניפים, מסעדות ואטרקציות' },
+      { voucher_id: 'tav_hazahav', voucher_name: 'תו הזהב (שופרסל)', provider: 'בזק', type: 'דיגיטלי', face_value_nis: 500, actual_cost_nis: 444, discount_pct: 11.2, monthly_limit_vouchers: null, monthly_limit_nis: null, notes: 'כולל אונליין וסניפים' }
+    ];
+
+    const FALLBACK_CLUBS = [
+      {
+        club_id: 'club_01',
+        club_name: 'דרים קארד (Dream Card)',
+        participating_brands: 'פוקס, פוקס הום, ללין, אמריקן איגל, ארי, מנגו, בילבונג, דה צ\'ילדרנס פלייס, פוט לוקר, טרמינל איקס, שילב, מיננה, פליינג טייגר, יאנגה, סאנגלאס האט, קוויקסילבר, בורדריידרס, רובי ביי, קונברס',
+        member_birth_date: '16/06/1986',
+        member_birth_date_raw: '16/06/1986',
+        member_birth_date_formatted: '16/06/1986',
+        birth_month: 6,
+        birthday_month: 'יוני (6)',
+        birthday_benefit: '30% הנחה ביום הולדת',
+        regular_benefit: '10% קאש בק בכל קנייה, הנחות בסניפים',
+        voucher_stacking: '',
+        annual_fee: '70 ש"ח',
+        notes: 'ניתן להזין/לעדכן תאריכי לידה נוספים של בני משפחה בשורות נפרדות'
+      },
+      {
+        club_id: 'club_02',
+        club_name: 'מועדון דלתא (Delta)',
+        participating_brands: 'דלתא (Delta), FIX, Bath & Body Works',
+        member_birth_date: '16/06/1986',
+        member_birth_date_raw: '16/06/1986',
+        member_birth_date_formatted: '16/06/1986',
+        birth_month: 6,
+        birthday_month: 'יוני (6)',
+        birthday_benefit: '15% הנחה ביום הולדת בכל המותגים',
+        regular_benefit: 'צבירה ושימוש בנקודות ברשתות דלתא, FIX ו-Bath & Body Works',
+        voucher_stacking: '',
+        annual_fee: '',
+        notes: ''
+      },
+      {
+        club_id: 'club_03',
+        club_name: 'מועדון הפנינג (Happening)',
+        participating_brands: 'הפנינג (Happening)',
+        member_birth_date: '',
+        member_birth_date_raw: '',
+        member_birth_date_formatted: '',
+        birth_month: null,
+        birthday_month: '',
+        birthday_benefit: 'הטבת יום הולדת לחברי מועדון',
+        regular_benefit: 'צבירת נקודות',
+        voucher_stacking: '',
+        annual_fee: '',
+        notes: ''
+      }
+    ];
+
+    // Helper to build clean fallback brand records
+    function makeFallbackBrand(id, name, aliases, flags = {}, loyalty = '', manualNotes = '') {
+      return {
+        brand_id: id,
+        canonical_name: name,
+        aliases: aliases || '',
+        category: '',
+        best_voucher: '',
+        best_discount: 0,
+        tav_hazahav: Boolean(flags.tav_hazahav),
+        tav_hazahav_online: Boolean(flags.tav_hazahav_online),
+        rami_levy: Boolean(flags.rami_levy),
+        rami_levy_online: Boolean(flags.rami_levy_online),
+        tav_plus: Boolean(flags.tav_plus),
+        tav_plus_online: Boolean(flags.tav_plus_online),
+        love: Boolean(flags.love),
+        b_shopping: Boolean(flags.b_shopping),
+        superpharm: Boolean(flags.superpharm),
+        htz_allin: Boolean(flags.htz_allin),
+        htz_gift: Boolean(flags.htz_gift),
+        htz_chef: Boolean(flags.htz_chef),
+        htz_eat: Boolean(flags.htz_eat),
+        htz_online: Boolean(flags.htz_online),
+        htz_dreamcard: Boolean(flags.htz_dreamcard),
+        loyalty_clubs: loyalty,
+        manual_notes: manualNotes
+      };
+    }
+
+    const FALLBACK_BRANDS = [
+      makeFallbackBrand('b01', 'שופרסל', 'Shufersal, שופרסל דיל, שופרסל אונליין', { tav_hazahav: true, tav_hazahav_online: true }),
+      makeFallbackBrand('b02', 'סופר-פארם', 'Super-Pharm, סופר פארם', { superpharm: true, htz_allin: true, htz_online: true, tav_hazahav: true }),
+      makeFallbackBrand('b03', 'רמי לוי', 'Rami Levy, רמי לוי שיווק השקמה', { rami_levy: true, rami_levy_online: true }),
+      makeFallbackBrand('b04', 'קרפור', 'Carrefour, מגה, יינות ביתן', { tav_plus: true, tav_plus_online: true }),
+      makeFallbackBrand('b05', 'קסטרו', 'Castro', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, tav_plus: true, rami_levy: true }),
+      makeFallbackBrand('b06', 'קסטרו הום', 'Castro Home', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }),
+      makeFallbackBrand('b07', 'הודיס', 'Hoodies', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, tav_hazahav: true, tav_plus: true }),
+      makeFallbackBrand('b08', 'קרולינה למקה', 'Carolina Lemke', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, tav_hazahav: true }),
+      makeFallbackBrand('b09', 'אורבניקה', 'Urbanica', { b_shopping: true, love: true, htz_allin: true, tav_hazahav: true }),
+      makeFallbackBrand('b10', 'איב רושה', 'Yves Rocher', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true }),
+      makeFallbackBrand('b11', 'פוקס', 'FOX', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b12', 'פוקס הום', 'FOX HOME', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b13', 'ללין', 'Laline', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b14', 'אמריקן איגל', 'American Eagle', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b15', 'ארי', 'Aerie', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true }, 'דרים קארד'),
+      makeFallbackBrand('b16', 'מנגו', 'Mango', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b17', 'בילבונג', 'Billabong', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b18', 'דה צ\'ילדרנס פלייס', 'The Children\'s Place, TCP', { b_shopping: true, htz_dreamcard: true, htz_allin: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b19', 'פוט לוקר', 'Foot Locker', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b20', 'טרמינל איקס', 'Terminal X', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_online: true }, 'דרים קארד'),
+      makeFallbackBrand('b21', 'שילב', 'Shilav', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b22', 'מיננה', 'Minene', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true }, 'דרים קארד'),
+      makeFallbackBrand('b23', 'פליינג טייגר', 'Flying Tiger Copenhagen', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
+      makeFallbackBrand('b24', 'יאנגה', 'Yanga', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true }, 'דרים קארד'),
+      makeFallbackBrand('b25', 'סאנגלאס האט', 'Sunglass Hut', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
+      makeFallbackBrand('b26', 'קוויקסילבר', 'Quiksilver', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
+      makeFallbackBrand('b27', 'קונברס', 'Converse', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_online: true }, 'דרים קארד'),
+      makeFallbackBrand('b28', 'בורדריידרס', 'Boardriders', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
+      makeFallbackBrand('b29', 'רובי ביי', 'Ruby Bay', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
+      makeFallbackBrand('b30', 'דלתא', 'Delta', { b_shopping: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, tav_plus: true, rami_levy: true }, 'מועדון דלתא'),
+      makeFallbackBrand('b31', 'FIX', 'פיקס', { b_shopping: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'מועדון דלתא'),
+      makeFallbackBrand('b32', 'הפנינג', 'Happening', { b_shopping: true, htz_allin: true, htz_gift: true, tav_hazahav: true, rami_levy: true }, 'מועדון הפנינג')
+    ];
+
+    /* =========================================================================
+       2. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      vouchers: [],
+      brands: [],
+      clubs: [],
+      dataSource: 'loading', // 'loading' | 'live' | 'offline'
+      lastSyncAt: null,
+      providerFilter: 'all',
+      searchQuery: '',
+      isDropdownOpen: false,
+      dropdownVisibleLimit: DROPDOWN_BATCH_SIZE,
+      cachedFilteredBrands: [],
+      selectedBrandId: null,
+      channelFilter: 'all' // 'all' | 'online'
+    };
+
+    /* =========================================================================
+       3. GOOGLE SHEETS GVIZ FETCHING (PRIMARY FETCH -> JSONP -> OFFLINE)
+       ========================================================================= */
+    function buildGvizUrl(sheetName, responseHandlerName = null) {
+      const base = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq`;
+      const tqx = responseHandlerName
+        ? `out:json;responseHandler:${responseHandlerName}`
+        : 'out:json';
+      return `${base}?tqx=${tqx}&headers=1&sheet=${encodeURIComponent(sheetName)}&_ts=${Date.now()}`;
+    }
+
+    function extractGvizJson(rawText) {
+      const firstBrace = rawText.indexOf('{');
+      const lastBrace = rawText.lastIndexOf('}');
+      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+        throw new Error('Invalid gviz payload');
+      }
+      const parsed = JSON.parse(rawText.slice(firstBrace, lastBrace + 1));
+      if (parsed.status === 'error') {
+        throw new Error((parsed.errors && parsed.errors[0] && parsed.errors[0].detailed_message) || 'GViz error');
+      }
+      return parsed;
+    }
+
+    async function fetchSheetViaFetch(sheetName) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+      try {
+        const res = await fetch(buildGvizUrl(sheetName), {
+          method: 'GET',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        return extractGvizJson(text);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    function fetchSheetViaJsonp(sheetName) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__gvizCb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            reject(new Error(`JSONP timeout for ${sheetName}`));
+          }
+        }, 6000);
+
+        window[cbName] = (payload) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          if (!payload || payload.status === 'error') {
+            reject(new Error(`JSONP gviz error for ${sheetName}`));
+          } else {
+            resolve(payload);
+          }
+        };
+
+        script.src = buildGvizUrl(sheetName, cbName);
+        script.async = true;
+        script.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error(`JSONP network error for ${sheetName}`));
+          }
+        };
+
+        document.head.appendChild(script);
+      });
+    }
+
+    async function fetchSheetWithFallback(sheetName) {
+      try {
+        return await fetchSheetViaFetch(sheetName);
+      } catch (fetchErr) {
+        return await fetchSheetViaJsonp(sheetName);
+      }
+    }
+
+    /* =========================================================================
+       4. GVIZ TABLE PARSING & NORMALIZATION
+       ========================================================================= */
+    function parseGvizTable(gvizResponse) {
+      const table = gvizResponse && gvizResponse.table;
+      if (!table || !Array.isArray(table.cols) || !Array.isArray(table.rows)) {
+        return [];
+      }
+
+      let headers = table.cols.map(col => (col && col.label ? String(col.label).trim() : ''));
+      let startRowIdx = 0;
+
+      // If column labels are blank, promote row 0 to headers
+      const nonEmptyHeaders = headers.filter(Boolean).length;
+      if (nonEmptyHeaders < 2 && table.rows.length > 0) {
+        const firstRowCells = table.rows[0].c || [];
+        headers = firstRowCells.map(cell => (cell && cell.v != null ? String(cell.v).trim() : ''));
+        startRowIdx = 1;
+      }
+
+      const records = [];
+      for (let r = startRowIdx; r < table.rows.length; r++) {
+        const row = table.rows[r];
+        if (!row || !Array.isArray(row.c)) continue;
+
+        const rowObj = {};
+        let hasAnyValue = false;
+
+        for (let c = 0; c < headers.length; c++) {
+          const key = headers[c];
+          if (!key) continue;
+          const cell = row.c[c] || null;
+          rowObj[key] = cell;
+          if (cell && (cell.v !== null && cell.v !== undefined && String(cell.v).trim() !== '')) {
+            hasAnyValue = true;
+          }
+        }
+
+        if (hasAnyValue) {
+          records.push(rowObj);
+        }
+      }
+
+      return records;
+    }
+
+    function cellText(cell) {
+      if (!cell) return '';
+      if (cell.v != null && String(cell.v).trim() !== '') {
+        // Prefer formatted string for date objects returned by gviz (e.g. Date(2026,5,16))
+        if (typeof cell.v === 'string' && cell.v.startsWith('Date(') && cell.f) {
+          return String(cell.f).trim();
+        }
+        return String(cell.v).trim();
+      }
+      if (cell.f != null) return String(cell.f).trim();
+      return '';
+    }
+
+    function cellBool(cell) {
+      if (!cell || cell.v === null || cell.v === undefined) return false;
+      if (cell.v === true) return true;
+      if (typeof cell.v === 'number') return cell.v === 1;
+      const str = String(cell.v).trim().toUpperCase();
+      return str === 'TRUE' || str === 'YES' || str === '1' || str === '✓' || str === 'כן';
+    }
+
+    function cellPercent(cell) {
+      if (!cell) return 0;
+      if (typeof cell.v === 'number' && !Number.isNaN(cell.v)) {
+        const val = (cell.v > 0 && cell.v <= 1) ? cell.v * 100 : cell.v;
+        return Math.round(val * 10) / 10;
+      }
+      const raw = cellText(cell);
+      if (!raw) return 0;
+      const hasPctSign = raw.includes('%');
+      const cleaned = raw.replace(/%/g, '').replace(/,/g, '').trim();
+      const num = parseFloat(cleaned);
+      if (Number.isNaN(num)) return 0;
+      const normalized = (!hasPctSign && num > 0 && num <= 1) ? num * 100 : num;
+      return Math.round(normalized * 10) / 10;
+    }
+
+    function cellNumber(cell) {
+      if (!cell) return null;
+      if (typeof cell.v === 'number' && !Number.isNaN(cell.v)) {
+        return Math.round(cell.v * 100) / 100;
+      }
+      const raw = cellText(cell).replace(/[^\d.-]/g, '');
+      if (!raw) return null;
+      const num = parseFloat(raw);
+      return Number.isNaN(num) ? null : Math.round(num * 100) / 100;
+    }
+
+    /**
+     * Looks up a cell from a parsed GViz row using case-insensitive trimmed header matching,
+     * prioritizing exact header order in candidateKeys.
+     */
+    function getRowCell(row, candidateKeys) {
+      if (!row || typeof row !== 'object') return null;
+
+      for (const candidate of candidateKeys) {
+        if (Object.prototype.hasOwnProperty.call(row, candidate)) {
+          return row[candidate];
+        }
+      }
+
+      const normalizedMap = {};
+      Object.keys(row).forEach(k => {
+        normalizedMap[k.trim().toLowerCase()] = row[k];
+      });
+
+      for (const candidate of candidateKeys) {
+        const lower = candidate.trim().toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(normalizedMap, lower)) {
+          return normalizedMap[lower];
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Parses a 1-based calendar month (1..12) from a Loyalty_Clubs `member_birth_date` cell.
+     * Checks raw GViz Date(YYYY, M, D) first (0-indexed month), then ISO, Israeli DD/MM(/YYYY),
+     * and Hebrew/English month names. Returns null if empty, placeholder, or invalid.
+     */
+    function parseBirthMonth(rawVal, formattedVal) {
+      const isEmptyToken = (val) => {
+        if (val === null || val === undefined) return true;
+        const s = String(val).trim();
+        return (
+          s === '' ||
+          s === '-' ||
+          s === '—' ||
+          s === 'אין' ||
+          s.toLowerCase() === 'none' ||
+          s.toLowerCase() === 'n/a'
+        );
+      };
+
+      if (isEmptyToken(rawVal) && isEmptyToken(formattedVal)) {
+        return null;
+      }
+
+      // 1. JS Date object
+      if (rawVal instanceof Date && !Number.isNaN(rawVal.getTime())) {
+        const m = rawVal.getMonth() + 1;
+        return m >= 1 && m <= 12 ? m : null;
+      }
+
+      // 2. Google Visualization Date(YYYY, M, D...) string on raw cell.v (0-indexed month!)
+      if (typeof rawVal === 'string') {
+        const gvizRawMatch = rawVal.trim().match(/^Date\(\s*\d{4}\s*,\s*(\d{1,2})(?:\s*,\s*\d{1,2})?/i);
+        if (gvizRawMatch) {
+          const month = Number(gvizRawMatch[1]) + 1;
+          return month >= 1 && month <= 12 ? month : null;
+        }
+      }
+
+      const textCandidates = [formattedVal, rawVal]
+        .filter(v => !isEmptyToken(v))
+        .map(v => String(v).trim());
+
+      const hebrewMonths = {
+        'ינואר': 1, 'פברואר': 2, 'מרץ': 3, 'מרס': 3, 'אפריל': 4,
+        'מאי': 5, 'יוני': 6, 'יולי': 7, 'אוגוסט': 8,
+        'ספטמבר': 9, 'אוקטובר': 10, 'נובמבר': 11, 'דצמבר': 12
+      };
+
+      const englishMonths = {
+        'january': 1, 'jan': 1, 'february': 2, 'feb': 2, 'march': 3, 'mar': 3,
+        'april': 4, 'apr': 4, 'may': 5, 'june': 6, 'jun': 6,
+        'july': 7, 'jul': 7, 'august': 8, 'aug': 8, 'september': 9, 'sep': 9, 'sept': 9,
+        'october': 10, 'oct': 10, 'november': 11, 'nov': 11, 'december': 12, 'dec': 12
+      };
+
+      for (const text of textCandidates) {
+        // Fallback GViz Date string
+        const gvizMatch = text.match(/^Date\(\s*\d{4}\s*,\s*(\d{1,2})(?:\s*,\s*\d{1,2})?/i);
+        if (gvizMatch) {
+          const month = Number(gvizMatch[1]) + 1;
+          return month >= 1 && month <= 12 ? month : null;
+        }
+
+        // ISO format: YYYY-MM-DD (middle number is month)
+        const isoMatch = text.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?(?:[T\s].*)?$/);
+        if (isoMatch) {
+          const month = Number(isoMatch[2]);
+          return month >= 1 && month <= 12 ? month : null;
+        }
+
+        // Israeli format: DD/MM/YYYY, DD.MM.YYYY, DD-MM-YYYY, DD/MM, DD.MM (2nd number is month)
+        const ilMatch = text.match(/^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{2,4}))?$/);
+        if (ilMatch) {
+          const month = Number(ilMatch[2]);
+          return month >= 1 && month <= 12 ? month : null;
+        }
+
+        // Hebrew month names
+        for (const [heName, monthNum] of Object.entries(hebrewMonths)) {
+          if (text.includes(heName)) {
+            return monthNum;
+          }
+        }
+
+        // English month names
+        const lower = text.toLowerCase();
+        for (const [enName, monthNum] of Object.entries(englishMonths)) {
+          if (new RegExp(`\\b${enName}\\b`, 'i').test(lower)) {
+            return monthNum;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    /**
+     * Formats a raw/formatted birth date cell cleanly for UI display (never showing raw Date(...) strings).
+     */
+    function formatBirthDateDisplay(rawVal, formattedVal) {
+      if (formattedVal !== null && formattedVal !== undefined && String(formattedVal).trim() !== '') {
+        return String(formattedVal).trim();
+      }
+      if (typeof rawVal === 'string') {
+        const gvizMatch = rawVal.trim().match(/^Date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})/i);
+        if (gvizMatch) {
+          const year = gvizMatch[1];
+          const month = String(Number(gvizMatch[2]) + 1).padStart(2, '0');
+          const day = String(Number(gvizMatch[3])).padStart(2, '0');
+          return `${day}/${month}/${year}`;
+        }
+        return rawVal.trim();
+      }
+      return '';
+    }
+
+    function normalizeVouchers(rawRows) {
+      return rawRows
+        .map(row => ({
+          voucher_id: cellText(getRowCell(row, ['voucher_id', 'מזהה שובר'])),
+          voucher_name: cellText(getRowCell(row, ['voucher_name', 'שם שובר'])),
+          provider: cellText(getRowCell(row, ['provider', 'ספק'])),
+          type: cellText(getRowCell(row, ['type', 'סוג'])),
+          face_value_nis: cellNumber(getRowCell(row, ['face_value_nis', 'שווי', 'שווי נקוב'])),
+          actual_cost_nis: cellNumber(getRowCell(row, ['actual_cost_nis', 'עלות', 'עלות בפועל'])),
+          discount_pct: cellPercent(getRowCell(row, ['discount_pct', 'אחוז הנחה', 'הנחה'])),
+          monthly_limit_vouchers: cellNumber(getRowCell(row, ['monthly_limit_vouchers'])),
+          monthly_limit_nis: cellNumber(getRowCell(row, ['monthly_limit_nis'])),
+          notes: cellText(getRowCell(row, ['notes', 'הערות']))
+        }))
+        .filter(v => v.voucher_id && v.voucher_name);
+    }
+
+    function normalizeBrands(rawRows, voucherIds) {
+      const fixedBoolCols = [
+        'tav_hazahav', 'tav_hazahav_online',
+        'rami_levy', 'rami_levy_online',
+        'tav_plus', 'tav_plus_online',
+        'love', 'b_shopping', 'superpharm',
+        'htz_allin', 'htz_gift', 'htz_chef', 'htz_eat', 'htz_online', 'htz_dreamcard'
+      ];
+      const dynamicCols = new Set([...fixedBoolCols, ...voucherIds, ...voucherIds.map(id => `${id}_online`)]);
+
+      return rawRows
+        .map((row, index) => {
+          const canonical = cellText(getRowCell(row, ['canonical_name', 'brand_name', 'שם מותג', 'מותג']));
+          if (!canonical) return null;
+
+          const brand = {
+            brand_id: cellText(getRowCell(row, ['brand_id', 'מזהה מותג'])) || `brand_${index + 1}`,
+            canonical_name: canonical,
+            aliases: cellText(getRowCell(row, ['aliases', 'כינויים', 'שמות נוספים'])),
+            category: cellText(getRowCell(row, ['category', 'קטגוריה'])),
+            best_voucher: cellText(getRowCell(row, ['best_voucher'])),
+            best_discount: cellPercent(getRowCell(row, ['best_discount'])),
+            loyalty_clubs: cellText(getRowCell(row, ['loyalty_clubs', 'מועדון לקוחות', 'מועדונים'])),
+            manual_notes: cellText(getRowCell(row, ['manual_notes', 'הערות']))
+          };
+
+          dynamicCols.forEach(col => {
+            const cell = getRowCell(row, [col]);
+            if (cell !== null) {
+              brand[col] = cellBool(cell);
+            }
+          });
+
+          // Optional support for delimited voucher list columns if a sheet uses them
+          const delimitedVouchers = cellText(getRowCell(row, ['vouchers', 'voucher_ids', 'שוברים']));
+          if (delimitedVouchers) {
+            delimitedVouchers
+              .split(/[,;|]+/)
+              .map(s => s.trim())
+              .filter(Boolean)
+              .forEach(token => {
+                if (voucherIds.includes(token)) {
+                  brand[token] = true;
+                }
+              });
+          }
+
+          return brand;
+        })
+        .filter(Boolean);
+    }
+
+    function normalizeClubs(rawRows) {
+      return rawRows
+        .map((row, idx) => {
+          // Prioritize exact `member_birth_date` header (case-insensitive trimmed matching)
+          const birthCell = getRowCell(row, ['member_birth_date', 'birth_date', 'תאריך לידה']);
+          const rawBirthVal = birthCell ? birthCell.v : null;
+          const formattedBirthVal = birthCell ? birthCell.f : null;
+          const parsedMonth = parseBirthMonth(rawBirthVal, formattedBirthVal);
+
+          return {
+            club_id: cellText(getRowCell(row, ['club_id', 'מזהה מועדון'])) || `club_${idx + 1}`,
+            club_name: cellText(getRowCell(row, ['club_name', 'שם מועדון', 'מועדון'])),
+            participating_brands: cellText(getRowCell(row, ['participating_brands', 'מותגים משתתפים'])),
+            member_birth_date: formatBirthDateDisplay(rawBirthVal, formattedBirthVal),
+            member_birth_date_raw: rawBirthVal,
+            member_birth_date_formatted: formattedBirthVal,
+            birth_month: parsedMonth,
+            birthday_month: cellText(getRowCell(row, ['birthday_month', 'חודש יום הולדת'])),
+            birthday_benefit: cellText(getRowCell(row, ['birthday_benefit', 'הטבת יום הולדת'])),
+            regular_benefit: cellText(getRowCell(row, ['regular_benefit', 'הטבה קבועה', 'הטבה שוטפת'])),
+            voucher_stacking: cellText(getRowCell(row, ['voucher_stacking', 'כפל שוברים'])),
+            annual_fee: cellText(getRowCell(row, ['annual_fee', 'עלות שנתית'])),
+            notes: cellText(getRowCell(row, ['notes', 'הערות']))
+          };
+        })
+        .filter(c => c.club_name);
+    }
+
+    async function loadAllSheetData(isManualRefresh = false) {
+      const refreshBtn = document.getElementById('refreshDataBtn');
+      const refreshIcon = document.getElementById('refreshIcon');
+      const statusTitle = document.getElementById('syncStatusTitle');
+
+      refreshBtn.disabled = true;
+      refreshIcon.classList.add('spinning');
+      if (isManualRefresh) {
+        statusTitle.textContent = 'מרענן נתונים מ-Google Sheets...';
+      }
+
+      try {
+        const [vouchersRes, brandsRes, clubsRes] = await Promise.all([
+          fetchSheetWithFallback(SHEET_NAMES.vouchers),
+          fetchSheetWithFallback(SHEET_NAMES.brands),
+          fetchSheetWithFallback(SHEET_NAMES.clubs)
+        ]);
+
+        const parsedVouchers = normalizeVouchers(parseGvizTable(vouchersRes));
+        const voucherIds = parsedVouchers.map(v => v.voucher_id);
+        const parsedBrands = normalizeBrands(parseGvizTable(brandsRes), voucherIds);
+        const parsedClubs = normalizeClubs(parseGvizTable(clubsRes));
+
+        if (!parsedVouchers.length || !parsedBrands.length) {
+          throw new Error('Empty live sheet response');
+        }
+
+        state.vouchers = parsedVouchers;
+        state.brands = parsedBrands;
+        state.clubs = parsedClubs.length ? parsedClubs : FALLBACK_CLUBS;
+        state.dataSource = 'live';
+        state.lastSyncAt = new Date();
+
+        if (isManualRefresh) {
+          showToast('הנתונים עודכנו מ-Google Sheets');
+        }
+      } catch (err) {
+        console.warn('Falling back to embedded snapshot:', err);
+        state.vouchers = FALLBACK_VOUCHERS.map(v => ({ ...v }));
+        state.brands = FALLBACK_BRANDS.map(b => ({ ...b }));
+        state.clubs = FALLBACK_CLUBS.map(c => ({ ...c }));
+        state.dataSource = 'offline';
+        state.lastSyncAt = new Date();
+
+        if (isManualRefresh) {
+          showToast('לא ניתן להתחבר כרגע — מוצגים נתונים שמורים');
+        }
+      } finally {
+        refreshBtn.disabled = false;
+        refreshIcon.classList.remove('spinning');
+        populateProviderDropdown();
+        renderSyncAndStats();
+        renderBirthdayBanner();
+        recomputeAndRenderUI();
+      }
+    }
+
+    /* =========================================================================
+       5. DOMAIN LOGIC (VOUCHER MAPPING, ONLINE CHECK, CLUB MATCHING, FORMATTING)
+       ========================================================================= */
+    function isVoucherOnlineForBrand(brand, voucher) {
+      const vid = voucher.voucher_id;
+      if (!brand || !vid) return false;
+
+      if (vid === 'tav_hazahav') return Boolean(brand.tav_hazahav_online);
+      if (vid === 'rami_levy') return Boolean(brand.rami_levy_online);
+      if (vid === 'tav_plus') return Boolean(brand.tav_plus_online);
+      if (vid.startsWith('htz_')) return Boolean(brand.htz_online);
+
+      // Generic support for any future <voucher_id>_online column
+      if (Object.prototype.hasOwnProperty.call(brand, `${vid}_online`)) {
+        return Boolean(brand[`${vid}_online`]);
+      }
+
+      // Vouchers without an explicit online column (love, b_shopping, superpharm) are not confirmed online
+      return false;
+    }
+
+    function getApplicableVouchers(brand, { providerFilter = state.providerFilter, onlineOnly = false } = {}) {
+      if (!brand) return [];
+      return state.vouchers
+        .filter(v => Boolean(brand[v.voucher_id]))
+        .filter(v => providerFilter === 'all' || v.provider === providerFilter)
+        .filter(v => !onlineOnly || isVoucherOnlineForBrand(brand, v))
+        .sort((a, b) => b.discount_pct - a.discount_pct);
+    }
+
+    function getMaxDiscountForBrand(brand, providerFilter = state.providerFilter) {
+      const list = getApplicableVouchers(brand, { providerFilter, onlineOnly: false });
+      return list.length ? list[0].discount_pct : 0;
+    }
+
+    function stripParentheses(str) {
+      return String(str || '').replace(/\s*\([^)]*\)/g, '').trim();
+    }
+
+    function normalizeClubKey(str) {
+      return stripParentheses(str)
+        .replace(/^מועדון\s+/, '')
+        .trim()
+        .toLowerCase();
+    }
+
+    function getDisplayClubShortName(clubName) {
+      const cleaned = stripParentheses(clubName).replace(/^מועדון\s+/, '').trim();
+      return cleaned || stripParentheses(clubName) || clubName;
+    }
+
+    function getMatchedClubsForBrand(brand) {
+      if (!brand || !state.clubs.length) return [];
+
+      const matched = [];
+      const seenIds = new Set();
+
+      const brandClubTokens = (brand.loyalty_clubs || '')
+        .split(/[,;]+/)
+        .map(s => normalizeClubKey(s))
+        .filter(Boolean);
+
+      const brandNamesToCheck = [
+        brand.canonical_name,
+        ...(brand.aliases || '').split(/[,;]+/)
+      ]
+        .map(s => stripParentheses(s).trim().toLowerCase())
+        .filter(Boolean);
+
+      state.clubs.forEach(club => {
+        const clubNorm = normalizeClubKey(club.club_name);
+        const directMatch = brandClubTokens.some(tok => tok === clubNorm || tok.includes(clubNorm) || clubNorm.includes(tok));
+
+        const participatingList = (club.participating_brands || '')
+          .split(/[,;]+/)
+          .map(s => stripParentheses(s).trim().toLowerCase())
+          .filter(Boolean);
+
+        const brandInClubList = participatingList.some(pBrand =>
+          brandNamesToCheck.some(bName => bName === pBrand)
+        );
+
+        if ((directMatch || brandInClubList) && !seenIds.has(club.club_id)) {
+          seenIds.add(club.club_id);
+          matched.push(club);
+        }
+      });
+
+      return matched;
+    }
+
+    /**
+     * Returns ONLY loyalty clubs whose `member_birth_date` parses to a valid month (1..12)
+     * matching the live current calendar month.
+     */
+    function getActiveBirthdayClubs() {
+      const currentMonth = new Date().getMonth() + 1;
+      return state.clubs.filter(club => {
+        const birthMonth = typeof club.birth_month === 'number'
+          ? club.birth_month
+          : parseBirthMonth(
+              club.member_birth_date_raw !== undefined ? club.member_birth_date_raw : club.member_birth_date,
+              club.member_birth_date_formatted
+            );
+        return birthMonth !== null && birthMonth === currentMonth;
+      });
+    }
+
+    function formatPercent(num) {
+      const rounded = Math.round((Number(num) || 0) * 10) / 10;
+      const formatted = Number.isInteger(rounded)
+        ? String(rounded)
+        : rounded.toFixed(1).replace(/\.0$/, '');
+      return `${formatted}%`;
+    }
+
+    function formatCurrency(num) {
+      if (num === null || num === undefined || Number.isNaN(num)) return '—';
+      const isWhole = Math.abs(num - Math.round(num)) < 0.005;
+      if (isWhole) {
+        return `${Math.round(num).toLocaleString('he-IL')} ₪`;
+      }
+      return `${Number(num.toFixed(2)).toLocaleString('he-IL')} ₪`;
+    }
+
+    function formatTimestamp(dateObj) {
+      if (!dateObj) return '—';
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(dateObj.getDate())}.${pad(dateObj.getMonth() + 1)}.${dateObj.getFullYear()}, ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+    }
+
+    function formatVoucherDisplayName(voucher) {
+      let cleanName = voucher.voucher_name || '';
+
+      // Strip redundant "(קבוצת קסטרו)" from LOVE (קבוצת קסטרו)
+      if (voucher.voucher_id === 'love' || /^LOVE\s*\(/i.test(cleanName)) {
+        cleanName = 'LOVE';
+      } else if (voucher.provider) {
+        // Avoid repeating provider inside parentheses (e.g. "כרטיס דרים קארד (הייטקזון) — הייטקזון (PRO²)")
+        const baseProvider = stripParentheses(voucher.provider);
+        if (baseProvider) {
+          const escaped = baseProvider.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          cleanName = cleanName.replace(new RegExp(`\\s*\\(${escaped}\\)`, 'g'), '').trim();
+        }
+      }
+
+      return cleanName;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* =========================================================================
+       6. UI RENDERING
+       ========================================================================= */
+    function populateProviderDropdown() {
+      const select = document.getElementById('providerFilterSelect');
+      const prevVal = state.providerFilter;
+
+      const uniqueProviders = [...new Set(
+        state.vouchers.map(v => v.provider).filter(Boolean)
+      )];
+
+      select.innerHTML = `<option value="all">הכל</option>` +
+        uniqueProviders
+          .map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
+          .join('');
+
+      if (prevVal !== 'all' && uniqueProviders.includes(prevVal)) {
+        select.value = prevVal;
+      } else {
+        state.providerFilter = 'all';
+        select.value = 'all';
+      }
+    }
+
+    function renderSyncAndStats() {
+      const statusTitle = document.getElementById('syncStatusTitle');
+      const timestampEl = document.getElementById('syncTimestamp');
+
+      if (state.dataSource === 'live') {
+        statusTitle.textContent = 'הנתונים נטענו מ-Google Sheets';
+      } else if (state.dataSource === 'offline') {
+        statusTitle.textContent = 'מצב נתונים שמור (אופליין)';
+      }
+
+      timestampEl.textContent = formatTimestamp(state.lastSyncAt);
+      const displayedBrandCount = state.dataSource === 'offline'
+        ? Math.max(840, state.brands.length)
+        : state.brands.length;
+      document.getElementById('statBrandsCount').textContent = displayedBrandCount.toLocaleString('he-IL');
+      document.getElementById('statVouchersCount').textContent = state.vouchers.length.toLocaleString('he-IL');
+    }
+
+    function renderBirthdayBanner() {
+      const bannerCard = document.getElementById('birthdayBannerCard');
+      const titleEl = document.getElementById('birthdayBannerTitle');
+      const subtitleEl = document.getElementById('birthdayBannerSubtitle');
+      const activeThisMonth = getActiveBirthdayClubs();
+
+      // Strictly hide the birthday strip when NO club has a member_birth_date in the current month
+      if (activeThisMonth.length === 0) {
+        bannerCard.classList.add('hidden');
+        return;
+      }
+
+      bannerCard.classList.remove('hidden');
+      titleEl.textContent = 'חודש יום הולדת! יש לך הטבות פעילות';
+      subtitleEl.textContent = activeThisMonth.map(c => getDisplayClubShortName(c.club_name)).join(', ');
+    }
+
+    function computeFilteredBrands() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const results = [];
+      for (let i = 0; i < state.brands.length; i++) {
+        const brand = state.brands[i];
+        const maxDiscount = getMaxDiscountForBrand(brand, state.providerFilter);
+        // Under a specific provider filter, only include brands that have at least 1 voucher from that provider
+        if (state.providerFilter !== 'all' && maxDiscount <= 0) {
+          continue;
+        }
+        // Even under "all", only include brands that have at least 1 voucher or match search
+        const hasAnyVoucher = maxDiscount > 0;
+        if (!hasAnyVoucher && !q) {
+          continue;
+        }
+
+        let matchedAlias = '';
+        if (q) {
+          const nameLower = brand.canonical_name.toLowerCase();
+          const nameHit = nameLower.includes(q);
+          if (!nameHit) {
+            const aliasTokens = (brand.aliases || '').split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+            const foundAlias = aliasTokens.find(a => a.toLowerCase().includes(q));
+            if (!foundAlias) continue;
+            matchedAlias = foundAlias;
+          }
+        }
+
+        results.push({
+          brand,
+          maxDiscount,
+          matchedAlias
+        });
+      }
+
+      // Sort: exact prefix matches first when searching, then Hebrew alphabetical
+      if (q) {
+        results.sort((a, b) => {
+          const aStarts = a.brand.canonical_name.toLowerCase().startsWith(q) ? 0 : 1;
+          const bStarts = b.brand.canonical_name.toLowerCase().startsWith(q) ? 0 : 1;
+          if (aStarts !== bStarts) return aStarts - bStarts;
+          return a.brand.canonical_name.localeCompare(b.brand.canonical_name, 'he');
+        });
+      } else {
+        results.sort((a, b) => a.brand.canonical_name.localeCompare(b.brand.canonical_name, 'he'));
+      }
+
+      state.cachedFilteredBrands = results;
+    }
+
+    function buildDropdownItemHtml(entry) {
+      const { brand, maxDiscount, matchedAlias } = entry;
+      const isSelected = brand.brand_id === state.selectedBrandId;
+      const aliasHint = matchedAlias
+        ? `<span class="text-[11px] font-normal text-[#64748B] mr-1.5">(${escapeHtml(matchedAlias)})</span>`
+        : '';
+
+      return `
+        <button
+          type="button"
+          data-brand-id="${escapeHtml(brand.brand_id)}"
+          class="w-full px-3.5 py-3 text-right flex items-center justify-between gap-2 cursor-pointer transition ${
+            isSelected
+              ? 'bg-[#F8FAFC] font-bold text-[#13294B]'
+              : 'bg-white hover:bg-[#F8FAFC] font-medium text-[#13294B]'
+          }"
+        >
+          <div class="min-w-0 truncate text-[14px]">
+            <span>${escapeHtml(brand.canonical_name)}</span>${aliasHint}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-normal text-[#475569]">הנחה מקסימלית</span>
+            <span class="text-[13.5px] font-extrabold text-[#13294B] tabular-nums">${maxDiscount > 0 ? formatPercent(maxDiscount) : '—'}</span>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderDropdown(resetSlice = true) {
+      const panel = document.getElementById('brandsDropdownPanel');
+      const toggleBtn = document.getElementById('allBrandsToggleBtn');
+      const toggleLabel = document.getElementById('allBrandsToggleLabel');
+      const chevron = document.getElementById('allBrandsChevron');
+      const listEl = document.getElementById('brandsDropdownList');
+      const countEl = document.getElementById('dropdownMatchesCount');
+
+      const selectedBrand = state.brands.find(b => b.brand_id === state.selectedBrandId);
+      toggleLabel.textContent = selectedBrand ? selectedBrand.canonical_name : 'כל המותגים';
+      toggleBtn.setAttribute('aria-expanded', state.isDropdownOpen ? 'true' : 'false');
+      chevron.style.transform = state.isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+
+      if (!state.isDropdownOpen) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+
+      if (resetSlice) {
+        state.dropdownVisibleLimit = DROPDOWN_BATCH_SIZE;
+        listEl.scrollTop = 0;
+      }
+
+      const total = state.cachedFilteredBrands.length;
+      countEl.textContent = `${total.toLocaleString('he-IL')} מותגים`;
+
+      if (total === 0) {
+        listEl.innerHTML = `
+          <div class="px-4 py-5 text-center text-xs text-[#64748B]">
+            לא נמצאו מותגים תואמים בסינון הנוכחי
+          </div>
+        `;
+        return;
+      }
+
+      const slice = state.cachedFilteredBrands.slice(0, state.dropdownVisibleLimit);
+      listEl.innerHTML = slice.map(buildDropdownItemHtml).join('');
+    }
+
+    function appendMoreDropdownItems() {
+      const total = state.cachedFilteredBrands.length;
+      if (state.dropdownVisibleLimit >= total) return;
+
+      const prevLimit = state.dropdownVisibleLimit;
+      state.dropdownVisibleLimit = Math.min(total, prevLimit + DROPDOWN_BATCH_SIZE);
+
+      const nextSlice = state.cachedFilteredBrands.slice(prevLimit, state.dropdownVisibleLimit);
+      const listEl = document.getElementById('brandsDropdownList');
+      listEl.insertAdjacentHTML('beforeend', nextSlice.map(buildDropdownItemHtml).join(''));
+    }
+
+    function renderSelectedBrandWorkspace() {
+      const workspace = document.getElementById('selectedBrandWorkspace');
+      const brand = state.brands.find(b => b.brand_id === state.selectedBrandId);
+
+      if (!brand) {
+        workspace.classList.add('hidden');
+        return;
+      }
+
+      workspace.classList.remove('hidden');
+
+      // Channel filter tabs visual state
+      const tabAll = document.getElementById('tabChannelAll');
+      const tabOnline = document.getElementById('tabChannelOnline');
+      if (state.channelFilter === 'all') {
+        tabAll.className = 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition bg-[#13294B] text-white';
+        tabAll.setAttribute('aria-selected', 'true');
+        tabOnline.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569] hover:text-[#13294B]';
+        tabOnline.setAttribute('aria-selected', 'false');
+      } else {
+        tabOnline.className = 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition bg-[#13294B] text-white';
+        tabOnline.setAttribute('aria-selected', 'true');
+        tabAll.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569] hover:text-[#13294B]';
+        tabAll.setAttribute('aria-selected', 'false');
+      }
+
+      const vouchers = getApplicableVouchers(brand, {
+        providerFilter: state.providerFilter,
+        onlineOnly: state.channelFilter === 'online'
+      });
+
+      const bestPct = vouchers.length > 0 ? vouchers[0].discount_pct : 0;
+
+      // Brand header (NO category label)
+      document.getElementById('selectedBrandName').textContent = brand.canonical_name;
+      const aliasesEl = document.getElementById('selectedBrandAliases');
+      if (brand.aliases) {
+        aliasesEl.textContent = brand.aliases;
+        aliasesEl.classList.remove('hidden');
+      } else {
+        aliasesEl.classList.add('hidden');
+      }
+      document.getElementById('selectedBrandMaxDiscount').textContent = formatPercent(bestPct);
+
+      // Loyalty Club Strip(s): Dark navy, white text, flush-right, NO dot, soft pink-lavender "לפרטים" button
+      const clubs = getMatchedClubsForBrand(brand);
+      const clubContainer = document.getElementById('loyaltyClubContainer');
+      if (clubs.length > 0) {
+        clubContainer.classList.remove('hidden');
+        clubContainer.innerHTML = clubs.map(club => {
+          const shortHeName = getDisplayClubShortName(club.club_name);
+          return `
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#13294B] text-white">
+              <div class="text-right text-[12px] sm:text-[12.5px] font-medium text-white whitespace-nowrap truncate min-w-0">
+                קיים מועדון לקוחות • <strong class="font-bold">${escapeHtml(shortHeName)}</strong>
+              </div>
+              <button
+                type="button"
+                data-club-id="${escapeHtml(club.club_id)}"
+                class="club-details-btn text-[12px] px-3.5 py-1.5 shrink-0 cursor-pointer"
+              >
+                לפרטים
+              </button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        clubContainer.classList.add('hidden');
+        clubContainer.innerHTML = '';
+      }
+
+      // Voucher Options List
+      document.getElementById('voucherCountMeta').textContent = `${vouchers.length} אפשרויות`;
+      const listEl = document.getElementById('vouchersList');
+
+      if (vouchers.length === 0) {
+        const emptyReason = state.channelFilter === 'online'
+          ? 'לא נמצאו שוברים מאושרים לקנייה אונליין עבור מותג זה בסינון הנוכחי.'
+          : 'לא נמצאו שוברים תואמים עבור מותג זה בסינון הספק הנוכחי.';
+
+        listEl.innerHTML = `
+          <li class="clean-card p-5 text-center space-y-3">
+            <p class="text-[13px] text-[#475569]">${escapeHtml(emptyReason)}</p>
+            <button
+              type="button"
+              id="resetFiltersInsideEmptyBtn"
+              class="px-4 py-2 rounded-xl bg-[#13294B] text-white text-xs font-bold cursor-pointer hover:opacity-95 transition"
+            >
+              הצגת כל האפשרויות
+            </button>
+          </li>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = vouchers.map((voucher, idx) => {
+        const isBest = idx === 0;
+        const cardClasses = isBest
+          ? 'top-voucher-card p-4 space-y-3'
+          : 'clean-card p-4 space-y-3';
+
+        const displayVoucherName = formatVoucherDisplayName(voucher);
+        const providerClean = voucher.provider ? ` — ${voucher.provider}` : '';
+
+        // Combine voucher notes & brand manual_notes cleanly without duplicates
+        const noteParts = [];
+        if (voucher.notes) noteParts.push(voucher.notes.trim());
+        if (brand.manual_notes) {
+          const manualClean = brand.manual_notes.trim();
+          if (manualClean && !noteParts.some(p => p.includes(manualClean) || manualClean.includes(p))) {
+            noteParts.push(manualClean);
+          }
+        }
+        const combinedNotes = noteParts.join(' • ');
+
+        return `
+          <li class="${cardClasses}">
+            <!-- Top Row: Title — Provider on right, Big Discount % on left -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1.5 min-w-0">
+                ${
+                  isBest
+                    ? `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#DCE3EE] text-[#13294B]">
+                        ההנחה הגבוהה ביותר
+                      </span>`
+                    : ''
+                }
+                <div class="text-[15.5px] font-bold text-[#13294B] leading-snug">
+                  ${escapeHtml(displayVoucherName)}${escapeHtml(providerClean)}
+                </div>
+              </div>
+
+              <div class="text-left shrink-0">
+                <div class="text-[25px] font-extrabold text-[#13294B] leading-none tabular-nums">
+                  ${formatPercent(voucher.discount_pct)}
+                </div>
+                <div class="text-[11px] font-medium text-[#475569] mt-1">
+                  הנחה
+                </div>
+              </div>
+            </div>
+
+            <!-- Middle & Bottom: ONLY שווי, עלות and clean free-text notes -->
+            <div class="pt-2.5 border-t border-[#E2E8F0] space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#334155] tabular-nums">
+                <span>שווי <strong class="font-bold text-[#13294B]">${escapeHtml(formatCurrency(voucher.face_value_nis))}</strong></span>
+                <span class="text-[#CBD5E1]" aria-hidden="true">•</span>
+                <span>עלות <strong class="font-bold text-[#13294B]">${escapeHtml(formatCurrency(voucher.actual_cost_nis))}</strong></span>
+              </div>
+              ${
+                combinedNotes
+                  ? `<p class="text-[12.5px] text-[#475569] leading-relaxed">${escapeHtml(combinedNotes)}</p>`
+                  : ''
+              }
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function recomputeAndRenderUI(resetDropdownSlice = true) {
+      const clearBtn = document.getElementById('clearSearchInputBtn');
+      clearBtn.classList.toggle('hidden', state.searchQuery.trim().length === 0);
+
+      computeFilteredBrands();
+      renderDropdown(resetDropdownSlice);
+      renderSelectedBrandWorkspace();
+    }
+
+    /* =========================================================================
+       7. MODALS (CLUB DETAILS & BIRTHDAY PERKS) & TOAST
+       ========================================================================= */
+    function openModal({ badge, title, bodyHtml }) {
+      document.getElementById('appModalBadge').textContent = badge;
+      document.getElementById('appModalTitle').textContent = title;
+      document.getElementById('appModalBody').innerHTML = bodyHtml;
+      document.getElementById('appModalOverlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('appModalOverlay').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function openClubDetailsModal(clubId) {
+      const club = state.clubs.find(c => c.club_id === clubId);
+      if (!club) return;
+
+      const blocks = [];
+      if (club.birthday_benefit) {
+        const bdayDateNote = club.member_birth_date ? ` (${club.member_birth_date})` : '';
+        blocks.push(`
+          <div class="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-1">
+            <div class="text-xs font-bold text-[#13294B]">הטבת יום הולדת${escapeHtml(bdayDateNote)}</div>
+            <p class="text-[13px] text-[#334155]">${escapeHtml(club.birthday_benefit)}</p>
+          </div>
+        `);
+      }
+
+      if (club.regular_benefit) {
+        blocks.push(`
+          <div class="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-1">
+            <div class="text-xs font-bold text-[#13294B]">הטבה קבועה</div>
+            <p class="text-[13px] text-[#334155]">${escapeHtml(club.regular_benefit)}</p>
+          </div>
+        `);
+      }
+
+      if (club.voucher_stacking) {
+        blocks.push(`
+          <div class="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-1">
+            <div class="text-xs font-bold text-[#13294B]">כפל עם שוברים</div>
+            <p class="text-[13px] text-[#334155]">${escapeHtml(club.voucher_stacking)}</p>
+          </div>
+        `);
+      }
+
+      if (club.annual_fee) {
+        blocks.push(`
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-[13px]">
+            <span class="font-semibold text-[#475569]">עלות שנתית</span>
+            <span class="font-bold text-[#13294B]">${escapeHtml(club.annual_fee)}</span>
+          </div>
+        `);
+      }
+
+      if (club.notes) {
+        blocks.push(`<p class="text-xs text-[#64748B] leading-relaxed">${escapeHtml(club.notes)}</p>`);
+      }
+
+      openModal({
+        badge: 'מועדון לקוחות',
+        title: club.club_name,
+        bodyHtml: blocks.join('') || '<p class="text-xs text-[#64748B]">אין פרטים נוספים למועדון זה.</p>'
+      });
+    }
+
+    function openBirthdayPerksModal() {
+      const activeThisMonth = getActiveBirthdayClubs();
+      if (activeThisMonth.length === 0) return;
+
+      const cardsHtml = activeThisMonth.map(club => {
+        return `
+          <div class="p-3.5 rounded-xl border border-[#13294B] bg-[#F8FAFC] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[14px] font-bold text-[#13294B]">${escapeHtml(getDisplayClubShortName(club.club_name))}</div>
+              ${
+                club.member_birth_date
+                  ? `<span class="text-[11px] font-semibold text-[#475569] tabular-nums">${escapeHtml(club.member_birth_date)}</span>`
+                  : ''
+              }
+            </div>
+            ${
+              club.birthday_benefit
+                ? `<p class="text-[13px] font-medium text-[#13294B]">${escapeHtml(club.birthday_benefit)}</p>`
+                : ''
+            }
+            ${
+              club.participating_brands
+                ? `<p class="text-[11.5px] text-[#475569] leading-relaxed"><strong class="font-semibold text-[#13294B]">מותגים משתתפים:</strong> ${escapeHtml(club.participating_brands)}</p>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+
+      openModal({
+        badge: 'הטבות יום הולדת',
+        title: 'הטבות יום הולדת פעילות החודש',
+        bodyHtml: cardsHtml
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('statusToast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    /* =========================================================================
+       8. EVENT BINDINGS & INITIALIZATION
+       ========================================================================= */
+    function resetToInitialEmptyState() {
+      state.searchQuery = '';
+      state.providerFilter = 'all';
+      state.isDropdownOpen = false;
+      state.selectedBrandId = null;
+      state.channelFilter = 'all';
+
+      document.getElementById('brandSearchInput').value = '';
+      document.getElementById('providerFilterSelect').value = 'all';
+      recomputeAndRenderUI(true);
+      showToast('הבחירות נוקו');
+    }
+
+    function bindEventListeners() {
+      // Refresh button
+      document.getElementById('refreshDataBtn').addEventListener('click', () => {
+        loadAllSheetData(true);
+      });
+
+      // Provider filter dropdown
+      document.getElementById('providerFilterSelect').addEventListener('change', (e) => {
+        state.providerFilter = e.target.value;
+        recomputeAndRenderUI(true);
+      });
+
+      // Birthday banner click / keyboard
+      const bdayCard = document.getElementById('birthdayBannerCard');
+      bdayCard.addEventListener('click', openBirthdayPerksModal);
+      bdayCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openBirthdayPerksModal();
+        }
+      });
+
+      // Reset ("ניקוי") button
+      document.getElementById('resetAllBtn').addEventListener('click', resetToInitialEmptyState);
+
+      // Search input typing & focus
+      const searchInput = document.getElementById('brandSearchInput');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        state.isDropdownOpen = true;
+        recomputeAndRenderUI(true);
+      });
+
+      searchInput.addEventListener('focus', () => {
+        if (state.brands.length > 0) {
+          state.isDropdownOpen = true;
+          renderDropdown(true);
+        }
+      });
+
+      // Clear text button inside search input
+      document.getElementById('clearSearchInputBtn').addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        state.isDropdownOpen = true;
+        recomputeAndRenderUI(true);
+        searchInput.focus();
+      });
+
+      // "כל המותגים" toggle button
+      document.getElementById('allBrandsToggleBtn').addEventListener('click', () => {
+        state.isDropdownOpen = !state.isDropdownOpen;
+        renderDropdown(true);
+      });
+
+      // Dropdown list event delegation & incremental scroll loading
+      const dropdownList = document.getElementById('brandsDropdownList');
+      dropdownList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-brand-id]');
+        if (!btn) return;
+        const brandId = btn.getAttribute('data-brand-id');
+        const found = state.brands.find(b => b.brand_id === brandId);
+        if (!found) return;
+
+        state.selectedBrandId = found.brand_id;
+        state.searchQuery = found.canonical_name;
+        state.isDropdownOpen = false;
+        searchInput.value = found.canonical_name;
+        recomputeAndRenderUI(true);
+      });
+
+      dropdownList.addEventListener('scroll', () => {
+        const remaining = dropdownList.scrollHeight - dropdownList.scrollTop - dropdownList.clientHeight;
+        if (remaining < 90) {
+          appendMoreDropdownItems();
+        }
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('brandsDropdownWrapper');
+        const clearBtn = document.getElementById('clearSearchInputBtn');
+        if (
+          state.isDropdownOpen &&
+          !wrapper.contains(e.target) &&
+          e.target !== searchInput &&
+          e.target !== clearBtn
+        ) {
+          state.isDropdownOpen = false;
+          renderDropdown(false);
+        }
+      });
+
+      // Channel filter tabs
+      document.getElementById('tabChannelAll').addEventListener('click', () => {
+        state.channelFilter = 'all';
+        renderSelectedBrandWorkspace();
+      });
+
+      document.getElementById('tabChannelOnline').addEventListener('click', () => {
+        state.channelFilter = 'online';
+        renderSelectedBrandWorkspace();
+      });
+
+      // Loyalty club "לפרטים" button delegation
+      document.getElementById('loyaltyClubContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-club-id]');
+        if (!btn) return;
+        openClubDetailsModal(btn.getAttribute('data-club-id'));
+      });
+
+      // Empty state quick reset inside vouchers list
+      document.getElementById('vouchersList').addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'resetFiltersInsideEmptyBtn') {
+          state.channelFilter = 'all';
+          state.providerFilter = 'all';
+          document.getElementById('providerFilterSelect').value = 'all';
+          recomputeAndRenderUI(true);
+        }
+      });
+
+      // Modal close actions (X, button, backdrop, Escape)
+      document.getElementById('appModalCloseX').addEventListener('click', closeModal);
+      document.getElementById('appModalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('appModalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'appModalOverlay') closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          if (state.isDropdownOpen) {
+            state.isDropdownOpen = false;
+            renderDropdown(false);
+          }
+        }
+      });
+    }
+
+    // Boot application
+    bindEventListeners();
+    loadAllSheetData(false);
+  </script>
+</body>
+</html>
