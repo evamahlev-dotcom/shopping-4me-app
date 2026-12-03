@@ -169,9 +169,53 @@
     }
 
     .buyme-option-card {
-      background-color: color-mix(in srgb, var(--grad-blue) 6%, var(--surface-card));
-      border: 1px solid color-mix(in srgb, var(--grad-blue) 20%, var(--surface-card));
+      position: relative;
+      padding: 10px 14px;
+      background: linear-gradient(110deg, var(--surface-card), color-mix(in srgb, var(--grad-blue) 3%, var(--surface-card)));
+      border: 1px solid var(--border-soft);
       border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .buyme-option-card::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent-gradient);
+    }
+
+    .buyme-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .buyme-strip-icon {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--grad-blue) 7%, var(--surface-card));
+      color: var(--text-navy);
+    }
+
+    .buyme-strip-copy {
+      margin: 0;
+      color: var(--text-navy);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .buyme-strip-copy bdi {
+      font-size: 14px;
+      font-weight: 700;
     }
 
     .modal-panel {
@@ -436,7 +480,7 @@
         <span id="voucherCountMeta" class="text-[11.5px] font-medium text-[#64748B] tabular-nums"></span>
       </div>
 
-      <section id="buymeOptionCard" aria-label="תשלום ב-BuyMe" class="hidden buyme-option-card px-3.5 py-3 space-y-1.5"></section>
+      <section id="buymeOptionCard" aria-label="תשלום ב-BuyMe" class="hidden buyme-option-card"></section>
 
       <!-- Voucher Cards List -->
       <ul id="vouchersList" class="space-y-3">
@@ -1234,7 +1278,7 @@
         refreshBtn.disabled = false;
         refreshIcon.classList.remove('spinning');
         populateProviderDropdown();
-        renderSyncAndStats();
+        renderSyncStatus();
         renderBirthdayBanner();
         recomputeAndRenderUI();
       }
@@ -1447,7 +1491,7 @@
         : `${selectedCount} ספקים נבחרו`;
     }
 
-    function renderSyncAndStats() {
+    function renderSyncStatus() {
       const statusTitle = document.getElementById('syncStatusTitle');
       const timestampEl = document.getElementById('syncTimestamp');
 
@@ -1465,11 +1509,17 @@
       }
 
       timestampEl.textContent = formatTimestamp(state.lastSyncAt);
-      const displayedBrandCount = state.dataSource === 'offline'
-        ? Math.max(840, state.brands.length)
-        : state.brands.length;
+    }
+
+    function renderStats() {
+      const selectedVouchers = state.vouchers.filter(voucher =>
+        state.providerFilters === null || state.providerFilters.includes(voucher.provider)
+      );
+      const displayedBrandCount = state.brands.filter(brand =>
+        selectedVouchers.some(voucher => Boolean(brand[voucher.voucher_id]))
+      ).length;
       document.getElementById('statBrandsCount').textContent = displayedBrandCount.toLocaleString('he-IL');
-      document.getElementById('statVouchersCount').textContent = state.vouchers.length.toLocaleString('he-IL');
+      document.getElementById('statVouchersCount').textContent = selectedVouchers.length.toLocaleString('he-IL');
     }
 
     function renderBirthdayBanner() {
@@ -1702,23 +1752,15 @@
       buymeCard.classList.toggle('hidden', !buymeVoucher);
       buymeCard.innerHTML = '';
       if (buymeVoucher) {
-        const buymeLinks = [...new Set((brand.buyme_options || [])
-          .filter(option => state.channelFilter !== 'online' || option.online)
-          .flatMap(option => option.urls))];
         buymeCard.innerHTML = `
-          <div class="flex items-center justify-between gap-3">
-            <h4 class="text-[13.5px] font-bold">BuyMe</h4>
-            <span class="text-xs font-semibold">ללא הנחה</span>
-          </div>
-          <p class="text-[11.5px] text-[#475569] leading-relaxed">${escapeHtml(buymeVoucher.notes)}</p>
-          ${brand.manual_notes ? `<p class="text-[11.5px] text-[#475569] leading-relaxed">${escapeHtml(brand.manual_notes)}</p>` : ''}
-          <div class="flex flex-wrap gap-x-3 gap-y-1">
-            ${buymeLinks.map((url, index) => `
-              <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
-                 class="text-xs font-semibold underline underline-offset-2">
-                לצפייה ב-BuyMe${buymeLinks.length > 1 ? ` (${index + 1})` : ''}
-              </a>
-            `).join('')}
+          <div class="buyme-strip">
+            <span class="buyme-strip-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <p class="buyme-strip-copy">מותג זה מקבל גם <bdi dir="ltr"><span class="text-[#F7B23D]">Buy</span><span class="text-black">Me</span></bdi></p>
           </div>
         `;
       }
@@ -1813,6 +1855,7 @@
       clearBtn.classList.toggle('hidden', state.searchQuery.trim().length === 0);
 
       computeFilteredBrands();
+      renderStats();
       renderDropdown(resetDropdownSlice);
       renderSelectedBrandWorkspace();
     }
