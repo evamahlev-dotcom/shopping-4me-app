@@ -164,6 +164,16 @@
       animation: spinIcon 0.8s linear infinite;
     }
 
+    #providerFilterToggle::-webkit-details-marker {
+      display: none;
+    }
+
+    .buyme-option-card {
+      background-color: color-mix(in srgb, var(--grad-blue) 6%, var(--surface-card));
+      border: 1px solid color-mix(in srgb, var(--grad-blue) 20%, var(--surface-card));
+      border-radius: 12px;
+    }
+
     .modal-panel {
       animation: modalPop 0.18s ease-out forwards;
     }
@@ -237,18 +247,30 @@
         </div>
       </div>
 
-      <!-- Dynamic Provider Dropdown -->
+      <!-- Dynamic Provider Checkbox Dropdown -->
       <div class="flex flex-col items-end gap-1 shrink-0 min-w-[126px]">
-        <label for="providerFilterSelect" class="text-[11px] font-semibold text-[#64748B]">
+        <span id="providerFilterLabel" class="text-[11px] font-semibold text-[#64748B]">
           ספקי שוברים
-        </label>
-        <select
-          id="providerFilterSelect"
-          aria-label="סינון לפי ספקי שוברים"
-          class="w-full max-w-[155px] rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white px-2.5 py-2 text-xs font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none cursor-pointer transition"
-        >
-          <option value="all">הכל</option>
-        </select>
+        </span>
+        <details id="providerFilterDropdown" class="relative w-full max-w-[155px]">
+          <summary
+            id="providerFilterToggle"
+            aria-labelledby="providerFilterLabel providerFilterSummary"
+            aria-controls="providerFilterOptions"
+            class="list-none flex items-center justify-between gap-2 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white px-2.5 py-2 text-xs font-semibold text-[#13294B] focus-visible:outline focus-visible:outline-2 cursor-pointer transition"
+          >
+            <span id="providerFilterSummary" class="truncate">הכל</span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <fieldset
+            id="providerFilterOptions"
+            class="absolute left-0 z-30 mt-2 w-[220px] max-h-[260px] overflow-y-auto rounded-xl border border-[#DCE3EE] bg-white p-2 shadow-sm"
+          >
+            <legend class="sr-only">סינון לפי ספקי שוברים</legend>
+          </fieldset>
+        </details>
       </div>
     </section>
 
@@ -413,6 +435,8 @@
         </h3>
         <span id="voucherCountMeta" class="text-[11.5px] font-medium text-[#64748B] tabular-nums"></span>
       </div>
+
+      <section id="buymeOptionCard" aria-label="תשלום ב-BuyMe" class="hidden buyme-option-card px-3.5 py-3 space-y-1.5"></section>
 
       <!-- Voucher Cards List -->
       <ul id="vouchersList" class="space-y-3">
@@ -637,7 +661,7 @@
       buymeStatus: 'loading',
       dataSource: 'loading', // 'loading' | 'live' | 'offline'
       lastSyncAt: null,
-      providerFilter: 'all',
+      providerFilters: null, // null = all providers; [] = none
       searchQuery: '',
       isDropdownOpen: false,
       dropdownVisibleLimit: DROPDOWN_BATCH_SIZE,
@@ -1237,17 +1261,17 @@
       return false;
     }
 
-    function getApplicableVouchers(brand, { providerFilter = state.providerFilter, onlineOnly = false } = {}) {
+    function getApplicableVouchers(brand, { providerFilters = state.providerFilters, onlineOnly = false } = {}) {
       if (!brand) return [];
       return state.vouchers
         .filter(v => Boolean(brand[v.voucher_id]))
-        .filter(v => providerFilter === 'all' || v.provider === providerFilter)
+        .filter(v => providerFilters === null || providerFilters.includes(v.provider))
         .filter(v => !onlineOnly || isVoucherOnlineForBrand(brand, v))
         .sort((a, b) => b.discount_pct - a.discount_pct);
     }
 
-    function getMaxDiscountForBrand(brand, providerFilter = state.providerFilter) {
-      const list = getApplicableVouchers(brand, { providerFilter, onlineOnly: false });
+    function getMaxDiscountForBrand(brand, providerFilters = state.providerFilters) {
+      const list = getApplicableVouchers(brand, { providerFilters, onlineOnly: false });
       return list.length ? list[0].discount_pct : 0;
     }
 
@@ -1378,24 +1402,49 @@
        6. UI RENDERING
        ========================================================================= */
     function populateProviderDropdown() {
-      const select = document.getElementById('providerFilterSelect');
-      const prevVal = state.providerFilter;
-
+      const options = document.getElementById('providerFilterOptions');
       const uniqueProviders = [...new Set(
         state.vouchers.map(v => v.provider).filter(Boolean)
       )];
 
-      select.innerHTML = `<option value="all">הכל</option>` +
-        uniqueProviders
-          .map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
-          .join('');
-
-      if (prevVal !== 'all' && uniqueProviders.includes(prevVal)) {
-        select.value = prevVal;
-      } else {
-        state.providerFilter = 'all';
-        select.value = 'all';
+      if (state.providerFilters !== null) {
+        state.providerFilters = state.providerFilters.filter(p => uniqueProviders.includes(p));
       }
+
+      options.innerHTML = `<legend class="sr-only">סינון לפי ספקי שוברים</legend>
+        <label class="flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold cursor-pointer hover:bg-[#F8FAFC]">
+          <input type="checkbox" data-provider-all class="w-4 h-4 shrink-0" />
+          <span>הכל</span>
+        </label>` +
+        uniqueProviders
+          .map(p => `
+            <label class="flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold cursor-pointer hover:bg-[#F8FAFC]">
+              <input type="checkbox" data-provider value="${escapeHtml(p)}" class="w-4 h-4 shrink-0" />
+              <span>${escapeHtml(p)}</span>
+            </label>
+          `)
+          .join('');
+      renderProviderSelection();
+    }
+
+    function renderProviderSelection() {
+      const options = document.getElementById('providerFilterOptions');
+      const checkboxes = [...options.querySelectorAll('input[data-provider]')];
+      checkboxes.forEach(input => {
+        input.checked = state.providerFilters === null || state.providerFilters.includes(input.value);
+      });
+      const selectedCount = checkboxes.filter(input => input.checked).length;
+      const allCheckbox = options.querySelector('input[data-provider-all]');
+      if (allCheckbox) {
+        allCheckbox.checked = state.providerFilters === null ||
+          (checkboxes.length > 0 && selectedCount === checkboxes.length);
+        allCheckbox.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+      }
+      document.getElementById('providerFilterSummary').textContent = state.providerFilters === null
+        ? 'הכל'
+        : selectedCount === 0 ? 'לא נבחרו ספקים'
+        : selectedCount === 1 ? state.providerFilters[0]
+        : `${selectedCount} ספקים נבחרו`;
     }
 
     function renderSyncAndStats() {
@@ -1449,7 +1498,7 @@
         const applicableVouchers = getApplicableVouchers(brand);
         const maxDiscount = applicableVouchers.length ? applicableVouchers[0].discount_pct : 0;
         // Under a specific provider filter, only include brands that have at least 1 voucher from that provider
-        if (state.providerFilter !== 'all' && !applicableVouchers.length) {
+        if (state.providerFilters !== null && !applicableVouchers.length) {
           continue;
         }
         // Even under "all", only include brands that have at least 1 voucher or match search
@@ -1600,9 +1649,11 @@
       }
 
       const vouchers = getApplicableVouchers(brand, {
-        providerFilter: state.providerFilter,
+        providerFilters: state.providerFilters,
         onlineOnly: state.channelFilter === 'online'
       });
+      const buymeVoucher = vouchers.find(voucher => voucher.voucher_id === 'buyme');
+      const discountVouchers = vouchers.filter(voucher => voucher.voucher_id !== 'buyme');
 
       const bestPct = vouchers.length > 0 ? vouchers[0].discount_pct : 0;
 
@@ -1647,6 +1698,30 @@
       // Voucher Options List
       document.getElementById('voucherCountMeta').textContent = `${vouchers.length} אפשרויות`;
       const listEl = document.getElementById('vouchersList');
+      const buymeCard = document.getElementById('buymeOptionCard');
+      buymeCard.classList.toggle('hidden', !buymeVoucher);
+      buymeCard.innerHTML = '';
+      if (buymeVoucher) {
+        const buymeLinks = [...new Set((brand.buyme_options || [])
+          .filter(option => state.channelFilter !== 'online' || option.online)
+          .flatMap(option => option.urls))];
+        buymeCard.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <h4 class="text-[13.5px] font-bold">BuyMe</h4>
+            <span class="text-xs font-semibold">ללא הנחה</span>
+          </div>
+          <p class="text-[11.5px] text-[#475569] leading-relaxed">${escapeHtml(buymeVoucher.notes)}</p>
+          ${brand.manual_notes ? `<p class="text-[11.5px] text-[#475569] leading-relaxed">${escapeHtml(brand.manual_notes)}</p>` : ''}
+          <div class="flex flex-wrap gap-x-3 gap-y-1">
+            ${buymeLinks.map((url, index) => `
+              <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+                 class="text-xs font-semibold underline underline-offset-2">
+                לצפייה ב-BuyMe${buymeLinks.length > 1 ? ` (${index + 1})` : ''}
+              </a>
+            `).join('')}
+          </div>
+        `;
+      }
 
       if (vouchers.length === 0) {
         const emptyReason = state.channelFilter === 'online'
@@ -1668,7 +1743,7 @@
         return;
       }
 
-      listEl.innerHTML = vouchers.map((voucher, idx) => {
+      listEl.innerHTML = discountVouchers.map((voucher, idx) => {
         const isBest = idx === 0 && voucher.discount_pct > 0;
         const cardClasses = isBest
           ? 'top-voucher-card p-4 space-y-3'
@@ -1676,11 +1751,6 @@
 
         const displayVoucherName = formatVoucherDisplayName(voucher);
         const providerClean = voucher.provider && voucher.provider !== displayVoucherName ? ` — ${voucher.provider}` : '';
-        const buymeLinks = voucher.voucher_id === 'buyme'
-          ? [...new Set((brand.buyme_options || [])
-              .filter(option => state.channelFilter !== 'online' || option.online)
-              .flatMap(option => option.urls))]
-          : [];
 
         // Combine voucher notes & brand manual_notes cleanly without duplicates
         const noteParts = [];
@@ -1712,27 +1782,21 @@
 
               <div class="text-left shrink-0">
                 <div class="text-[25px] font-extrabold text-[#13294B] leading-none tabular-nums">
-                  ${voucher.voucher_id === 'buyme' ? 'ללא הנחה' : formatPercent(voucher.discount_pct)}
+                  ${formatPercent(voucher.discount_pct)}
                 </div>
                 <div class="text-[11px] font-medium text-[#475569] mt-1">
-                  ${voucher.voucher_id === 'buyme' ? 'תשלום בשובר' : 'הנחה'}
+                  הנחה
                 </div>
               </div>
             </div>
 
             <!-- Middle & Bottom: ONLY שווי, עלות and clean free-text notes -->
             <div class="pt-2.5 border-t border-[#E2E8F0] space-y-1.5">
-              ${voucher.voucher_id === 'buyme' ? '' : `<div class="flex flex-wrap items-center gap-2 text-[13px] text-[#334155] tabular-nums">
+              <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#334155] tabular-nums">
                 <span>שווי <strong class="font-bold text-[#13294B]">${escapeHtml(formatCurrency(voucher.face_value_nis))}</strong></span>
                 <span class="text-[#CBD5E1]" aria-hidden="true">•</span>
                 <span>עלות <strong class="font-bold text-[#13294B]">${escapeHtml(formatCurrency(voucher.actual_cost_nis))}</strong></span>
-              </div>`}
-              ${buymeLinks.map((url, index) => `
-                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
-                   class="inline-block text-[12.5px] font-semibold underline underline-offset-2">
-                  לצפייה ב-BuyMe${buymeLinks.length > 1 ? ` (${index + 1})` : ''}
-                </a>
-              `).join(' ')}
+              </div>
               ${
                 combinedNotes
                   ? `<p class="text-[12.5px] text-[#475569] leading-relaxed">${escapeHtml(combinedNotes)}</p>`
@@ -1872,13 +1936,14 @@
        ========================================================================= */
     function resetToInitialEmptyState() {
       state.searchQuery = '';
-      state.providerFilter = 'all';
+      state.providerFilters = null;
       state.isDropdownOpen = false;
       state.selectedBrandId = null;
       state.channelFilter = 'all';
 
       document.getElementById('brandSearchInput').value = '';
-      document.getElementById('providerFilterSelect').value = 'all';
+      document.getElementById('providerFilterDropdown').open = false;
+      renderProviderSelection();
       recomputeAndRenderUI(true);
       showToast('הבחירות נוקו');
     }
@@ -1890,8 +1955,16 @@
       });
 
       // Provider filter dropdown
-      document.getElementById('providerFilterSelect').addEventListener('change', (e) => {
-        state.providerFilter = e.target.value;
+      document.getElementById('providerFilterOptions').addEventListener('change', (e) => {
+        if (!e.target.matches('input[type="checkbox"]')) return;
+        if (e.target.hasAttribute('data-provider-all')) {
+          state.providerFilters = e.target.checked ? null : [];
+        } else {
+          const inputs = [...document.querySelectorAll('#providerFilterOptions input[data-provider]')];
+          const selected = inputs.filter(input => input.checked).map(input => input.value);
+          state.providerFilters = selected.length === inputs.length ? null : selected;
+        }
+        renderProviderSelection();
         recomputeAndRenderUI(true);
       });
 
@@ -1963,6 +2036,10 @@
 
       // Close dropdown when clicking outside
       document.addEventListener('click', (e) => {
+        const providerDropdown = document.getElementById('providerFilterDropdown');
+        if (!providerDropdown.contains(e.target)) {
+          providerDropdown.open = false;
+        }
         const wrapper = document.getElementById('brandsDropdownWrapper');
         const clearBtn = document.getElementById('clearSearchInputBtn');
         if (
@@ -1998,8 +2075,8 @@
       document.getElementById('vouchersList').addEventListener('click', (e) => {
         if (e.target && e.target.id === 'resetFiltersInsideEmptyBtn') {
           state.channelFilter = 'all';
-          state.providerFilter = 'all';
-          document.getElementById('providerFilterSelect').value = 'all';
+          state.providerFilters = null;
+          renderProviderSelection();
           recomputeAndRenderUI(true);
         }
       });
@@ -2014,6 +2091,11 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeModal();
+          const providerDropdown = document.getElementById('providerFilterDropdown');
+          if (providerDropdown.open) {
+            providerDropdown.open = false;
+            document.getElementById('providerFilterToggle').focus();
+          }
           if (state.isDropdownOpen) {
             state.isDropdownOpen = false;
             renderDropdown(false);
