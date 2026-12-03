@@ -482,6 +482,16 @@
        1. CONFIGURATION & EMBEDDED REAL SNAPSHOT FALLBACK
        ========================================================================= */
     const SPREADSHEET_ID = '17goHkbhZU8XSf2N9LPw8XuTjak89eLvyB-XswJRedEM';
+    const BUYME_SHEET = {
+      spreadsheetId: '1nNMdALJiCNQ9d-jyJ96SfZAlM7yroFYzscXRxdqPzrc',
+      gid: 0,
+      headers: 1
+    };
+    const BUYME_VOUCHER = {
+      voucher_id: 'buyme', voucher_name: 'BuyMe', provider: 'BuyMe',
+      type: 'דיגיטלי', discount_pct: 0, face_value_nis: null, actual_cost_nis: null,
+      notes: 'אפשרות לתשלום בשובר BuyMe, ללא הנחה. המימוש כפוף לתנאי השובר ובית העסק.'
+    };
     const SHEET_NAMES = {
       vouchers: 'Vouchers_Config',
       brands: 'Brands_Master',
@@ -623,6 +633,8 @@
       vouchers: [],
       brands: [],
       clubs: [],
+      buymeBrands: [],
+      buymeStatus: 'loading',
       dataSource: 'loading', // 'loading' | 'live' | 'offline'
       lastSyncAt: null,
       providerFilter: 'all',
@@ -637,12 +649,13 @@
     /* =========================================================================
        3. GOOGLE SHEETS GVIZ FETCHING (PRIMARY FETCH -> JSONP -> OFFLINE)
        ========================================================================= */
-    function buildGvizUrl(sheetName, responseHandlerName = null) {
-      const base = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq`;
+    function buildGvizUrl(sheetName, responseHandlerName = null, { spreadsheetId = SPREADSHEET_ID, gid = null, headers = 1 } = {}) {
+      const base = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq`;
       const tqx = responseHandlerName
         ? `out:json;responseHandler:${responseHandlerName}`
         : 'out:json';
-      return `${base}?tqx=${tqx}&headers=1&sheet=${encodeURIComponent(sheetName)}&_ts=${Date.now()}`;
+      const sheetSelector = gid === null ? `sheet=${encodeURIComponent(sheetName)}` : `gid=${encodeURIComponent(gid)}`;
+      return `${base}?tqx=${tqx}&headers=${headers}&${sheetSelector}&_ts=${Date.now()}`;
     }
 
     function extractGvizJson(rawText) {
@@ -658,11 +671,11 @@
       return parsed;
     }
 
-    async function fetchSheetViaFetch(sheetName) {
+    async function fetchSheetViaFetch(sheetName, options) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 7000);
       try {
-        const res = await fetch(buildGvizUrl(sheetName), {
+        const res = await fetch(buildGvizUrl(sheetName, null, options), {
           method: 'GET',
           cache: 'no-store',
           signal: controller.signal
@@ -675,7 +688,7 @@
       }
     }
 
-    function fetchSheetViaJsonp(sheetName) {
+    function fetchSheetViaJsonp(sheetName, options) {
       return new Promise((resolve, reject) => {
         const cbName = `__gvizCb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const script = document.createElement('script');
@@ -706,7 +719,7 @@
           }
         };
 
-        script.src = buildGvizUrl(sheetName, cbName);
+        script.src = buildGvizUrl(sheetName, cbName, options);
         script.async = true;
         script.onerror = () => {
           if (!settled) {
@@ -721,11 +734,11 @@
       });
     }
 
-    async function fetchSheetWithFallback(sheetName) {
+    async function fetchSheetWithFallback(sheetName, options) {
       try {
-        return await fetchSheetViaFetch(sheetName);
+        return await fetchSheetViaFetch(sheetName, options);
       } catch (fetchErr) {
-        return await fetchSheetViaJsonp(sheetName);
+        return await fetchSheetViaJsonp(sheetName, options);
       }
     }
 
@@ -1063,6 +1076,76 @@
         .filter(c => c.club_name);
     }
 
+    function normalizeBuymeBrands(response) {
+      const table = response && response.table;
+      if (!table || !Array.isArray(table.rows) || !Array.isArray(table.cols)) {
+        throw new Error('Invalid BuyMe sheet response');
+      }
+
+      const brands = parseGvizTable(response).map(row => {
+        const urls = ['Gift-card URL', 'Brand listing URL']
+          .map(header => cellText(getRowCell(row, [header])))
+          .filter(url => /^https:\/\/buyme\.co\.il\/supplier\/\d+\/?$/.test(url));
+        return {
+          canonical_name: cellText(getRowCell(row, ['Brand / business'])),
+          description: cellText(getRowCell(row, ['Description'])),
+          online: cellBool(getRowCell(row, ['Online redemption listed'])),
+          urls: [...new Set(urls)]
+        };
+      }).filter(brand => brand.canonical_name && brand.urls.length);
+
+      if (table.rows.length && !brands.length) {
+        throw new Error('Unrecognized BuyMe sheet layout');
+      }
+      return brands;
+    }
+
+    function brandMatchKeys(name, aliases = '') {
+      const normalize = value => value.normalize('NFKC').toLowerCase()
+        .replace(/[^\p{L}\p{N}]/gu, '');
+      return [...new Set([name, ...aliases.split(/[,;|]+/)].flatMap(value => {
+        const base = stripParentheses(value);
+        const translations = [...value.matchAll(/\(([^)]+)\)/g)]
+          .map(match => match[1])
+          .filter(part => (/[\u0590-\u05ff]/.test(base) && !/[a-z]/i.test(base) && /[a-z]/i.test(part)) ||
+            (/[a-z]/i.test(base) && !/[\u0590-\u05ff]/.test(base) && /[\u0590-\u05ff]/.test(part)));
+        return [normalize(value), normalize(base), ...translations.map(normalize)];
+      }).filter(Boolean))];
+    }
+
+    function mergeBuymeBrands(brands, buymeBrands) {
+      const merged = brands.map(brand => ({ ...brand, buyme: false, buyme_online: false, buyme_options: [] }));
+      const byName = new Map();
+      const indexBrand = brand => {
+        brandMatchKeys(brand.canonical_name, brand.aliases).forEach(key => {
+          if (!byName.has(key)) byName.set(key, new Set());
+          byName.get(key).add(brand);
+        });
+      };
+      merged.forEach(indexBrand);
+
+      buymeBrands.forEach(entry => {
+        const keys = brandMatchKeys(entry.canonical_name);
+        const matches = new Set(keys.flatMap(key => [...(byName.get(key) || [])]));
+        if (!matches.size) {
+          const brand = {
+            brand_id: `buyme_${encodeURIComponent(entry.canonical_name)}`,
+            canonical_name: entry.canonical_name,
+            aliases: '', manual_notes: '', loyalty_clubs: '', buyme_options: []
+          };
+          merged.push(brand);
+          indexBrand(brand);
+          matches.add(brand);
+        }
+        matches.forEach(brand => {
+          brand.buyme = true;
+          brand.buyme_online = brand.buyme_online || entry.online;
+          brand.buyme_options.push(entry);
+        });
+      });
+      return merged;
+    }
+
     async function loadAllSheetData(isManualRefresh = false) {
       const refreshBtn = document.getElementById('refreshDataBtn');
       const refreshIcon = document.getElementById('refreshIcon');
@@ -1073,6 +1156,9 @@
       if (isManualRefresh) {
         statusTitle.textContent = 'מרענן נתונים מ-Google Sheets...';
       }
+      const buymeRequest = fetchSheetWithFallback('BuyMe', BUYME_SHEET)
+        .then(normalizeBuymeBrands)
+        .then(rows => ({ rows }), error => ({ error }));
 
       try {
         const [vouchersRes, brandsRes, clubsRes] = await Promise.all([
@@ -1111,6 +1197,16 @@
           showToast('לא ניתן להתחבר כרגע — מוצגים נתונים שמורים');
         }
       } finally {
+        const buymeResult = await buymeRequest;
+        if (buymeResult.error) {
+          console.warn('BuyMe sync failed:', buymeResult.error);
+          state.buymeStatus = state.buymeStatus === 'live' || state.buymeStatus === 'cached' ? 'cached' : 'unavailable';
+        } else {
+          state.buymeBrands = buymeResult.rows;
+          state.buymeStatus = 'live';
+        }
+        state.vouchers = [...state.vouchers.filter(v => v.voucher_id !== 'buyme'), { ...BUYME_VOUCHER }];
+        state.brands = mergeBuymeBrands(state.brands, state.buymeBrands);
         refreshBtn.disabled = false;
         refreshIcon.classList.remove('spinning');
         populateProviderDropdown();
@@ -1311,6 +1407,13 @@
       } else if (state.dataSource === 'offline') {
         statusTitle.textContent = 'מצב נתונים שמור (אופליין)';
       }
+      if (state.buymeStatus === 'unavailable') {
+        statusTitle.textContent += ' — נתוני BuyMe לא זמינים';
+      } else if (state.buymeStatus === 'cached') {
+        statusTitle.textContent += ' — נתוני BuyMe מהטעינה הקודמת';
+      } else if (state.dataSource === 'offline' && state.buymeStatus === 'live') {
+        statusTitle.textContent += ' — נתוני BuyMe מעודכנים';
+      }
 
       timestampEl.textContent = formatTimestamp(state.lastSyncAt);
       const displayedBrandCount = state.dataSource === 'offline'
@@ -1343,13 +1446,14 @@
       const results = [];
       for (let i = 0; i < state.brands.length; i++) {
         const brand = state.brands[i];
-        const maxDiscount = getMaxDiscountForBrand(brand, state.providerFilter);
+        const applicableVouchers = getApplicableVouchers(brand);
+        const maxDiscount = applicableVouchers.length ? applicableVouchers[0].discount_pct : 0;
         // Under a specific provider filter, only include brands that have at least 1 voucher from that provider
-        if (state.providerFilter !== 'all' && maxDiscount <= 0) {
+        if (state.providerFilter !== 'all' && !applicableVouchers.length) {
           continue;
         }
         // Even under "all", only include brands that have at least 1 voucher or match search
-        const hasAnyVoucher = maxDiscount > 0;
+        const hasAnyVoucher = applicableVouchers.length > 0;
         if (!hasAnyVoucher && !q) {
           continue;
         }
@@ -1565,13 +1669,18 @@
       }
 
       listEl.innerHTML = vouchers.map((voucher, idx) => {
-        const isBest = idx === 0;
+        const isBest = idx === 0 && voucher.discount_pct > 0;
         const cardClasses = isBest
           ? 'top-voucher-card p-4 space-y-3'
           : 'clean-card p-4 space-y-3';
 
         const displayVoucherName = formatVoucherDisplayName(voucher);
-        const providerClean = voucher.provider ? ` — ${voucher.provider}` : '';
+        const providerClean = voucher.provider && voucher.provider !== displayVoucherName ? ` — ${voucher.provider}` : '';
+        const buymeLinks = voucher.voucher_id === 'buyme'
+          ? [...new Set((brand.buyme_options || [])
+              .filter(option => state.channelFilter !== 'online' || option.online)
+              .flatMap(option => option.urls))]
+          : [];
 
         // Combine voucher notes & brand manual_notes cleanly without duplicates
         const noteParts = [];
@@ -1603,21 +1712,27 @@
 
               <div class="text-left shrink-0">
                 <div class="text-[25px] font-extrabold text-[#13294B] leading-none tabular-nums">
-                  ${formatPercent(voucher.discount_pct)}
+                  ${voucher.voucher_id === 'buyme' ? 'ללא הנחה' : formatPercent(voucher.discount_pct)}
                 </div>
                 <div class="text-[11px] font-medium text-[#475569] mt-1">
-                  הנחה
+                  ${voucher.voucher_id === 'buyme' ? 'תשלום בשובר' : 'הנחה'}
                 </div>
               </div>
             </div>
 
             <!-- Middle & Bottom: ONLY שווי, עלות and clean free-text notes -->
             <div class="pt-2.5 border-t border-[#E2E8F0] space-y-1.5">
-              <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#334155] tabular-nums">
+              ${voucher.voucher_id === 'buyme' ? '' : `<div class="flex flex-wrap items-center gap-2 text-[13px] text-[#334155] tabular-nums">
                 <span>שווי <strong class="font-bold text-[#13294B]">${escapeHtml(formatCurrency(voucher.face_value_nis))}</strong></span>
                 <span class="text-[#CBD5E1]" aria-hidden="true">•</span>
                 <span>עלות <strong class="font-bold text-[#13294B]">${escapeHtml(formatCurrency(voucher.actual_cost_nis))}</strong></span>
-              </div>
+              </div>`}
+              ${buymeLinks.map((url, index) => `
+                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+                   class="inline-block text-[12.5px] font-semibold underline underline-offset-2">
+                  לצפייה ב-BuyMe${buymeLinks.length > 1 ? ` (${index + 1})` : ''}
+                </a>
+              `).join(' ')}
               ${
                 combinedNotes
                   ? `<p class="text-[12.5px] text-[#475569] leading-relaxed">${escapeHtml(combinedNotes)}</p>`
