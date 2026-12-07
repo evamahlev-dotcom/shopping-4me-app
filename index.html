@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* =========================================================================
        DESIGN SYSTEM TOKENS & ANIMATED GRADIENT BORDER
@@ -31,6 +31,11 @@
     @keyframes modalPop {
       from { opacity: 0; transform: translateY(10px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes diagonalWaveLtr {
+      from { transform: translateX(-140%) skewX(-24deg); }
+      to { transform: translateX(240%) skewX(-24deg); }
     }
 
     :root {
@@ -68,12 +73,73 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Full-bleed edge-to-edge top hero banner (+30% generous vertical height) */
     .hero-banner {
+      position: relative;
       width: 100%;
-      background: var(--accent-gradient);
+      overflow: hidden;
+      background: linear-gradient(125deg, #FF2CDF 0%, #8A1FFF 48%, #0014FF 100%);
       color: #FFFFFF;
-      padding: 36px 20px 38px;
+      padding: 18px 16px 20px;
+    }
+
+    .hero-wave-layer {
+      position: absolute;
+      top: -35%;
+      bottom: -35%;
+      left: 0;
+      width: 60%;
+      pointer-events: none;
+      will-change: transform;
+      opacity: 0.42;
+      mix-blend-mode: multiply;
+      background: linear-gradient(90deg, rgba(19, 10, 48, 0), rgba(28, 12, 68, 0.52) 28%, rgba(19, 10, 48, 0.96) 50%, rgba(28, 12, 68, 0.52) 72%, rgba(19, 10, 48, 0));
+      filter: blur(14px);
+      animation: diagonalWaveLtr 4.2s linear infinite;
+    }
+
+    .hero-logo-lockup {
+      display: inline-flex;
+      direction: ltr;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 0 auto;
+    }
+
+    .hero-logo-bags {
+      width: 34px;
+      height: 44px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(19, 41, 75, 0.22));
+    }
+
+    .hero-logo-text-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      margin-top: 5px;
+    }
+
+    .hero-logo-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 19px;
+      line-height: 1.15;
+      word-spacing: -2px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(19, 41, 75, 0.2);
+    }
+
+    .hero-logo-subtitle {
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+      text-align: center;
     }
 
     /* Clean white card surface */
@@ -221,19 +287,31 @@
     .modal-panel {
       animation: modalPop 0.18s ease-out forwards;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-wave-layer, .top-voucher-card, .modal-panel { animation: none; }
+    }
   </style>
 </head>
 <body class="bg-white text-[#13294B] min-h-screen pb-10">
 
-  <!-- 1. FULL-BLEED TOP HERO BANNER (+30% HEIGHT) -->
   <header class="hero-banner" aria-label="כותרת האתר">
-    <div class="max-w-[480px] mx-auto text-center space-y-1.5">
-      <h1 class="text-[26px] sm:text-[28px] font-extrabold tracking-tight text-white leading-tight">
+    <div class="hero-wave-layer" aria-hidden="true"></div>
+    <div class="max-w-[480px] mx-auto relative z-10 text-center">
+      <div class="hero-logo-lockup" aria-label="Shopping 4 me — כל ההטבות במקום אחד">
+        <svg class="hero-logo-bags" viewBox="0 0 38 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M11.5 14V9.5C11.5 6.2 14.2 3.8 17.5 3.8C20.8 3.8 23.5 6.2 23.5 9.5V12.5" stroke="rgba(255,255,255,0.72)" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M27.5 11.5L10.5 14.2C8.3 14.55 6.8 16.4 6.8 18.6V40.2C6.8 42.4 8.6 43.9 10.8 43.4L24.5 40.3" stroke="rgba(255,255,255,0.72)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M32.5 14.5L16.2 17.4C14.1 17.78 12.6 19.6 12.6 21.8V42.8C12.6 45 14.4 46.5 16.6 46L31.5 42.6" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="hero-logo-text-stack">
+          <span class="hero-logo-title" dir="ltr">Shopping 4 me</span>
+          <span class="hero-logo-subtitle" dir="rtl">כל ההטבות במקום אחד</span>
+        </div>
+      </div>
+      <h1 class="mt-2 text-[22px] sm:text-[24px] font-extrabold tracking-tight text-white leading-tight">
         בוחרים חכם. קונים חכם.
       </h1>
-      <p class="text-[14px] font-medium text-white/92">
-        כל ההטבות במקום אחד
-      </p>
     </div>
   </header>
 
