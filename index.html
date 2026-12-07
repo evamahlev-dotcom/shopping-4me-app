@@ -261,56 +261,6 @@
       display: none;
     }
 
-    .buyme-option-card {
-      position: relative;
-      padding: 10px 14px;
-      background: linear-gradient(110deg, var(--surface-card), color-mix(in srgb, var(--grad-blue) 3%, var(--surface-card)));
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .buyme-option-card::before {
-      content: '';
-      position: absolute;
-      inset-inline-start: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: var(--accent-gradient);
-    }
-
-    .buyme-strip {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .buyme-strip-icon {
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--grad-blue) 7%, var(--surface-card));
-      color: var(--text-navy);
-    }
-
-    .buyme-strip-copy {
-      margin: 0;
-      color: var(--text-navy);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1.5;
-      white-space: nowrap;
-    }
-
-    .buyme-strip-copy bdi {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
     .modal-panel {
       animation: modalPop 0.18s ease-out forwards;
     }
@@ -761,8 +711,6 @@
           <!-- Populated dynamically -->
         </div>
       </div>
-
-      <section id="buymeOptionCard" aria-label="תשלום ב-BuyMe" class="hidden buyme-option-card"></section>
 
       <!-- RESULTS SECTION 1: AVAILABLE IN MY WALLET -->
       <section id="walletMatchedSection" aria-label="זמין לי בארנק" class="hidden space-y-2.5">
@@ -1640,8 +1588,13 @@
        ========================================================================= */
     function populateProviderDropdown() {
       const options = document.getElementById('providerFilterOptions');
+      if (!options) return;
+
       const uniqueProviders = [...new Set(
-        state.vouchers.map(v => v.provider).filter(Boolean)
+        state.vouchers
+          .filter(v => v.voucher_id !== 'buyme')
+          .map(v => v.provider)
+          .filter(Boolean)
       )];
 
       if (state.providerFilters !== null) {
@@ -1705,14 +1658,21 @@
     }
 
     function renderStats() {
+      const brandsCountEl = document.getElementById('statBrandsCount');
+      const vouchersCountEl = document.getElementById('statVouchersCount');
+      if (!brandsCountEl || !vouchersCountEl) return;
+
       const selectedVouchers = state.vouchers.filter(voucher =>
-        state.providerFilters === null || state.providerFilters.includes(voucher.provider)
+        voucher.voucher_id !== 'buyme' &&
+        (state.providerFilters === null || state.providerFilters.includes(voucher.provider))
       );
       const displayedBrandCount = state.brands.filter(brand =>
-        selectedVouchers.some(voucher => Boolean(brand[voucher.voucher_id]))
+        selectedVouchers.some(voucher => Boolean(brand[voucher.voucher_id])) ||
+        hasActiveWalletBuymeForBrand(brand)
       ).length;
-      document.getElementById('statBrandsCount').textContent = displayedBrandCount.toLocaleString('he-IL');
-      document.getElementById('statVouchersCount').textContent = selectedVouchers.length.toLocaleString('he-IL');
+
+      brandsCountEl.textContent = displayedBrandCount.toLocaleString('he-IL');
+      vouchersCountEl.textContent = selectedVouchers.length.toLocaleString('he-IL');
     }
 
     function renderBirthdayBanner() {
@@ -1740,19 +1700,20 @@
 
     function computeFilteredBrands() {
       const q = state.searchQuery.trim().toLowerCase();
-
       const results = [];
+
       for (let i = 0; i < state.brands.length; i++) {
         const brand = state.brands[i];
         const applicableVouchers = getApplicableVouchers(brand);
-        const maxDiscount = applicableVouchers.length ? applicableVouchers[0].discount_pct : 0;
-        // Under a specific provider filter, only include brands that have at least 1 voucher from that provider
-        if (state.providerFilters !== null && !applicableVouchers.length) {
+        const discountVouchers = applicableVouchers.filter(v => v.voucher_id !== 'buyme');
+        const hasWalletBuyme = hasActiveWalletBuymeForBrand(brand);
+        const maxDiscount = discountVouchers.length ? discountVouchers[0].discount_pct : 0;
+
+        // If provider filters are narrowed, allow brands with matching discount vouchers OR active wallet BuyMe
+        if (state.providerFilters !== null && !discountVouchers.length && !hasWalletBuyme) {
           continue;
         }
-        // Even under "all", only include brands that have at least 1 voucher or match search
-        const hasAnyVoucher = applicableVouchers.length > 0;
-        if (!hasAnyVoucher && !q) {
+        if (!discountVouchers.length && !hasWalletBuyme && !q) {
           continue;
         }
 
@@ -1775,7 +1736,6 @@
         });
       }
 
-      // Sort: exact prefix matches first when searching, then Hebrew alphabetical
       if (q) {
         results.sort((a, b) => {
           const aStarts = a.brand.canonical_name.toLowerCase().startsWith(q) ? 0 : 1;
@@ -1957,24 +1917,6 @@
           clubContainer.classList.add('hidden');
           clubContainer.innerHTML = '';
         }
-      }
-
-      const buymeVoucher = vouchers.find(voucher => voucher.voucher_id === 'buyme');
-      const buymeCard = document.getElementById('buymeOptionCard');
-      buymeCard.classList.toggle('hidden', !buymeVoucher);
-      buymeCard.innerHTML = '';
-      if (buymeVoucher) {
-        buymeCard.innerHTML = `
-          <div class="buyme-strip">
-            <span class="buyme-strip-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </span>
-            <p class="buyme-strip-copy">מותג זה מקבל גם <bdi dir="ltr"><span class="text-[#F7B23D]">Buy</span><span class="text-black">Me</span></bdi></p>
-          </div>
-        `;
       }
 
       // SECTION 1: AVAILABLE IN MY WALLET ("זמין לי בארנק")
@@ -2552,6 +2494,25 @@
       return [...aggregated.values()];
     }
 
+    function getWalletBuymeBalance() {
+      return state.walletCards.reduce((sum, card) => {
+        const isBuyme = card.isLinked && (
+          card.voucherId === 'buyme' ||
+          String(card.name || '').trim().toLowerCase() === 'buyme'
+        );
+        return isBuyme ? sum + Math.max(0, Number(card.balance) || 0) : sum;
+      }, 0);
+    }
+
+    function hasActiveWalletBuymeForBrand(brand) {
+      if (!brand || getWalletBuymeBalance() <= 0) return false;
+      if (!brand.buyme) return false;
+      if (state.channelFilter === 'online') {
+        return Boolean(brand.buyme_online);
+      }
+      return true;
+    }
+
     function bindEventListeners() {
       document.getElementById('walletToggleBtn').addEventListener('click', () => {
         state.isWalletOpen = !state.isWalletOpen;
@@ -2770,12 +2731,12 @@
       // Channel filter tabs
       document.getElementById('tabChannelAll').addEventListener('click', () => {
         state.channelFilter = 'all';
-        renderSelectedBrandWorkspace();
+        recomputeAndRenderUI(false);
       });
 
       document.getElementById('tabChannelOnline').addEventListener('click', () => {
         state.channelFilter = 'online';
-        renderSelectedBrandWorkspace();
+        recomputeAndRenderUI(false);
       });
 
       // Loyalty club "לפרטים" button delegation
