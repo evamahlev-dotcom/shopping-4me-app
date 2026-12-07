@@ -52,6 +52,7 @@
       --grad-blue: #0014FF;
       --accent-gradient: linear-gradient(135deg, #FF2CDF 0%, #0014FF 100%);
       --club-btn-gradient: linear-gradient(135deg, #FF94EC 0%, #D99BFF 55%, #9FB4FF 100%);
+      --club-chip-gradient: linear-gradient(135deg, #FF94EC 0%, #D99BFF 52%, #9FB4FF 100%);
     }
 
     * {
@@ -179,25 +180,51 @@
 
     /* Soft pink-lavender gradient ONLY for "לפרטים" inside dark navy loyalty strip */
     .club-details-btn {
-      background-image: var(--club-btn-gradient);
-      color: var(--text-navy);
+      background-image: var(--accent-gradient);
+      color: #FFFFFF;
       font-weight: 600;
+      font-size: 12px;
+      line-height: 1.25;
+      padding: 6px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 2px 8px -2px rgba(217, 155, 255, 0.45);
+      border: none;
+      box-shadow: 0 3px 10px -2px rgba(255, 44, 223, 0.34), 0 2px 6px -2px rgba(0, 20, 255, 0.24);
       text-decoration: none;
       transition: transform 0.14s ease, filter 0.16s ease;
     }
 
     .club-details-btn:hover {
-      filter: brightness(1.04);
+      filter: brightness(1.07);
     }
 
     .club-details-btn:active {
       transform: scale(0.96);
     }
 
-    /* Small muted placeholder inside search input */
+    /* Club selection chip inside My Wallet */
+    .club-chip {
+      border: 1px solid var(--border-soft);
+      background-color: #FFFFFF;
+      color: var(--text-navy);
+      transition: all 0.16s ease;
+    }
+
+    .club-chip:hover {
+      background-color: var(--surface-subtle);
+    }
+
+    .club-chip:active {
+      transform: scale(0.97);
+    }
+
+    .club-chip.is-selected {
+      border-color: transparent;
+      background-image: var(--club-chip-gradient);
+      color: #13294B;
+      font-weight: 700;
+      box-shadow: 0 2px 8px -2px rgba(217, 155, 255, 0.45);
+    }
+
     #brandSearchInput::placeholder {
       font-size: 13px;
       font-weight: 400;
@@ -415,25 +442,157 @@
     </section>
 
     <section id="walletSection" aria-label="הארנק שלי" class="clean-card overflow-hidden">
-      <button id="walletToggleBtn" type="button" aria-expanded="false" aria-controls="walletAccordionBody"
-        class="w-full min-h-[52px] px-4 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[#F8FAFC]/70 transition cursor-pointer text-right">
-        <span class="flex items-center gap-2 min-w-0">
+      <button
+        id="walletToggleBtn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="walletAccordionBody"
+        class="w-full min-h-[52px] px-4 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[#F8FAFC]/70 transition cursor-pointer text-right"
+      >
+        <div class="flex items-center gap-2 min-w-0">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="url(#walletGradMain)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <defs><linearGradient id="walletGradMain" x1="2.5" y1="5.5" x2="21.5" y2="18.5" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF2CDF" /><stop offset="100%" stop-color="#0014FF" /></linearGradient></defs>
+            <defs>
+              <linearGradient id="walletGradMain" x1="2.5" y1="5.5" x2="21.5" y2="18.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF2CDF" />
+                <stop offset="100%" stop-color="#0014FF" />
+              </linearGradient>
+            </defs>
             <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect>
-            <path d="M2.5 10h19M6.5 14.5h3"></path>
+            <path d="M2.5 10h19"></path>
+            <path d="M6.5 14.5h3"></path>
           </svg>
-          <span class="text-[14px] font-bold text-[#13294B] truncate">הארנק שלי</span>
-        </span>
-        <span class="flex items-center gap-1.5 shrink-0">
-          <span id="walletCountBadge" class="text-[12.5px] font-semibold text-[#475569] tabular-nums">(0)</span>
-          <svg id="walletChevron" class="w-4 h-4 text-[#475569] transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-        </span>
+          <span class="text-[14px] font-bold text-[#13294B] truncate">
+            הארנק שלי
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="walletCountBadge" class="text-[12.5px] font-semibold text-[#475569] tabular-nums">
+            (0)
+          </span>
+          <svg
+            id="walletChevron"
+            class="w-4 h-4 text-[#475569] transition-transform duration-200 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
       </button>
+
+      <!-- Expanded Accordion Body -->
       <div id="walletAccordionBody" class="hidden border-t border-[#E2E8F0]">
-        <div id="walletCardsList" class="divide-y divide-[#E2E8F0]"></div>
-        <div class="border-t border-[#E2E8F0]">
-          <button id="walletAccordionAddBtn" type="button" class="w-full py-2.5 px-4 text-[13px] font-semibold text-[#13294B] hover:bg-[#F8FAFC] transition cursor-pointer">+ הוספת כרטיס</button>
+        <!-- Two Inner Tabs (RTL): Right = השוברים שלי | Left = מועדונים ויום הולדת -->
+        <div class="px-3.5 pt-2.5 pb-2 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border border-[#DCE3EE] bg-white" role="tablist" aria-label="לשוניות הארנק">
+            <button
+              id="walletTabVouchersBtn"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="walletTabVouchersPanel"
+              class="py-2 px-1.5 rounded-lg text-[12px] font-semibold bg-[#13294B] text-white cursor-pointer transition text-center whitespace-nowrap truncate"
+            >
+              השוברים שלי
+            </button>
+            <button
+              id="walletTabClubsBtn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="walletTabClubsPanel"
+              class="py-2 px-1.5 rounded-lg text-[12px] font-semibold text-[#475569] hover:text-[#13294B] cursor-pointer transition text-center whitespace-nowrap truncate"
+            >
+              מועדונים ויום הולדת
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1 (RIGHT): MY VOUCHERS -->
+        <div id="walletTabVouchersPanel" role="tabpanel" aria-labelledby="walletTabVouchersBtn">
+          <div id="walletCardsList" class="divide-y divide-[#E2E8F0]">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="border-t border-[#E2E8F0]">
+            <button
+              id="walletAccordionAddBtn"
+              type="button"
+              class="w-full py-2.5 px-4 text-[13px] font-semibold text-[#13294B] hover:bg-[#F8FAFC] transition cursor-pointer flex items-center justify-center gap-1"
+            >
+              <span>+ הוספת כרטיס</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2 (LEFT): CLUBS & BIRTHDAY -->
+        <div id="walletTabClubsPanel" role="tabpanel" aria-labelledby="walletTabClubsBtn" class="hidden p-3.5 space-y-3">
+          <!-- Birthday Picker -->
+          <div class="space-y-1.5">
+            <label class="block text-[12px] font-bold text-[#13294B]">
+              תאריך יום הולדת
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <select
+                id="profileBirthDay"
+                aria-label="יום לידה"
+                class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-2.5 py-2 text-[12.5px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+              >
+                <option value="">יום</option>
+              </select>
+
+              <select
+                id="profileBirthMonth"
+                aria-label="חודש לידה"
+                class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-2.5 py-2 text-[12.5px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+              >
+                <option value="">חודש</option>
+                <option value="1">ינואר (1)</option>
+                <option value="2">פברואר (2)</option>
+                <option value="3">מרץ (3)</option>
+                <option value="4">אפריל (4)</option>
+                <option value="5">מאי (5)</option>
+                <option value="6">יוני (6)</option>
+                <option value="7">יולי (7)</option>
+                <option value="8">אוגוסט (8)</option>
+                <option value="9">ספטמבר (9)</option>
+                <option value="10">אוקטובר (10)</option>
+                <option value="11">נובמבר (11)</option>
+                <option value="12">דצמבר (12)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Loyalty Clubs Chips (Compact Spacing) -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-bold text-[#13294B]">
+                באילו מועדונים יש חברות?
+              </span>
+              <span id="profileSelectedClubsCount" class="text-[11px] font-semibold text-[#64748B] tabular-nums">
+                0 נבחרו
+              </span>
+            </div>
+
+            <div id="profileClubsChips" class="flex flex-wrap gap-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Save & Close Button -->
+          <div class="pt-2 border-t border-[#E2E8F0]">
+            <button
+              id="walletSaveCloseBtn"
+              type="button"
+              class="w-full py-2.5 rounded-xl bg-[#13294B] text-white text-[13px] font-bold cursor-pointer hover:opacity-95 active:scale-[0.99] transition"
+            >
+              שמירה וסגירה
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -662,6 +821,7 @@
     };
     const DROPDOWN_BATCH_SIZE = 60;
     const WALLET_STORAGE_KEY = 'vouchers_db_my_wallet_v3';
+    const USER_PROFILE_STORAGE_KEY = 'vouchers_db_user_profile_v1';
     const CUSTOM_VOUCHER_VALUE = '__custom__';
     const WALLET_DROPDOWN_VOUCHERS = [
       { voucherId: 'buyme', name: 'BuyMe' },
@@ -825,7 +985,9 @@
       editingWalletCardId: null,
       walletCards: initialWalletCards,
       walletNextId: initialWalletCards.reduce((max, card) => Math.max(max, card.id), 0) + 1,
-      isWalletOpen: false
+      isWalletOpen: false,
+      walletActiveTab: 'vouchers',
+      userProfile: loadUserProfile()
     };
 
     /* =========================================================================
@@ -1045,122 +1207,6 @@
       return null;
     }
 
-    /**
-     * Parses a 1-based calendar month (1..12) from a Loyalty_Clubs `member_birth_date` cell.
-     * Checks raw GViz Date(YYYY, M, D) first (0-indexed month), then ISO, Israeli DD/MM(/YYYY),
-     * and Hebrew/English month names. Returns null if empty, placeholder, or invalid.
-     */
-    function parseBirthMonth(rawVal, formattedVal) {
-      const isEmptyToken = (val) => {
-        if (val === null || val === undefined) return true;
-        const s = String(val).trim();
-        return (
-          s === '' ||
-          s === '-' ||
-          s === '—' ||
-          s === 'אין' ||
-          s.toLowerCase() === 'none' ||
-          s.toLowerCase() === 'n/a'
-        );
-      };
-
-      if (isEmptyToken(rawVal) && isEmptyToken(formattedVal)) {
-        return null;
-      }
-
-      // 1. JS Date object
-      if (rawVal instanceof Date && !Number.isNaN(rawVal.getTime())) {
-        const m = rawVal.getMonth() + 1;
-        return m >= 1 && m <= 12 ? m : null;
-      }
-
-      // 2. Google Visualization Date(YYYY, M, D...) string on raw cell.v (0-indexed month!)
-      if (typeof rawVal === 'string') {
-        const gvizRawMatch = rawVal.trim().match(/^Date\(\s*\d{4}\s*,\s*(\d{1,2})(?:\s*,\s*\d{1,2})?/i);
-        if (gvizRawMatch) {
-          const month = Number(gvizRawMatch[1]) + 1;
-          return month >= 1 && month <= 12 ? month : null;
-        }
-      }
-
-      const textCandidates = [formattedVal, rawVal]
-        .filter(v => !isEmptyToken(v))
-        .map(v => String(v).trim());
-
-      const hebrewMonths = {
-        'ינואר': 1, 'פברואר': 2, 'מרץ': 3, 'מרס': 3, 'אפריל': 4,
-        'מאי': 5, 'יוני': 6, 'יולי': 7, 'אוגוסט': 8,
-        'ספטמבר': 9, 'אוקטובר': 10, 'נובמבר': 11, 'דצמבר': 12
-      };
-
-      const englishMonths = {
-        'january': 1, 'jan': 1, 'february': 2, 'feb': 2, 'march': 3, 'mar': 3,
-        'april': 4, 'apr': 4, 'may': 5, 'june': 6, 'jun': 6,
-        'july': 7, 'jul': 7, 'august': 8, 'aug': 8, 'september': 9, 'sep': 9, 'sept': 9,
-        'october': 10, 'oct': 10, 'november': 11, 'nov': 11, 'december': 12, 'dec': 12
-      };
-
-      for (const text of textCandidates) {
-        // Fallback GViz Date string
-        const gvizMatch = text.match(/^Date\(\s*\d{4}\s*,\s*(\d{1,2})(?:\s*,\s*\d{1,2})?/i);
-        if (gvizMatch) {
-          const month = Number(gvizMatch[1]) + 1;
-          return month >= 1 && month <= 12 ? month : null;
-        }
-
-        // ISO format: YYYY-MM-DD (middle number is month)
-        const isoMatch = text.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?(?:[T\s].*)?$/);
-        if (isoMatch) {
-          const month = Number(isoMatch[2]);
-          return month >= 1 && month <= 12 ? month : null;
-        }
-
-        // Israeli format: DD/MM/YYYY, DD.MM.YYYY, DD-MM-YYYY, DD/MM, DD.MM (2nd number is month)
-        const ilMatch = text.match(/^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{2,4}))?$/);
-        if (ilMatch) {
-          const month = Number(ilMatch[2]);
-          return month >= 1 && month <= 12 ? month : null;
-        }
-
-        // Hebrew month names
-        for (const [heName, monthNum] of Object.entries(hebrewMonths)) {
-          if (text.includes(heName)) {
-            return monthNum;
-          }
-        }
-
-        // English month names
-        const lower = text.toLowerCase();
-        for (const [enName, monthNum] of Object.entries(englishMonths)) {
-          if (new RegExp(`\\b${enName}\\b`, 'i').test(lower)) {
-            return monthNum;
-          }
-        }
-      }
-
-      return null;
-    }
-
-    /**
-     * Formats a raw/formatted birth date cell cleanly for UI display (never showing raw Date(...) strings).
-     */
-    function formatBirthDateDisplay(rawVal, formattedVal) {
-      if (formattedVal !== null && formattedVal !== undefined && String(formattedVal).trim() !== '') {
-        return String(formattedVal).trim();
-      }
-      if (typeof rawVal === 'string') {
-        const gvizMatch = rawVal.trim().match(/^Date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})/i);
-        if (gvizMatch) {
-          const year = gvizMatch[1];
-          const month = String(Number(gvizMatch[2]) + 1).padStart(2, '0');
-          const day = String(Number(gvizMatch[3])).padStart(2, '0');
-          return `${day}/${month}/${year}`;
-        }
-        return rawVal.trim();
-      }
-      return '';
-    }
-
     function normalizeVouchers(rawRows) {
       return rawRows
         .map(row => ({
@@ -1232,29 +1278,16 @@
 
     function normalizeClubs(rawRows) {
       return rawRows
-        .map((row, idx) => {
-          // Prioritize exact `member_birth_date` header (case-insensitive trimmed matching)
-          const birthCell = getRowCell(row, ['member_birth_date', 'birth_date', 'תאריך לידה']);
-          const rawBirthVal = birthCell ? birthCell.v : null;
-          const formattedBirthVal = birthCell ? birthCell.f : null;
-          const parsedMonth = parseBirthMonth(rawBirthVal, formattedBirthVal);
-
-          return {
-            club_id: cellText(getRowCell(row, ['club_id', 'מזהה מועדון'])) || `club_${idx + 1}`,
-            club_name: cellText(getRowCell(row, ['club_name', 'שם מועדון', 'מועדון'])),
-            participating_brands: cellText(getRowCell(row, ['participating_brands', 'מותגים משתתפים'])),
-            member_birth_date: formatBirthDateDisplay(rawBirthVal, formattedBirthVal),
-            member_birth_date_raw: rawBirthVal,
-            member_birth_date_formatted: formattedBirthVal,
-            birth_month: parsedMonth,
-            birthday_month: cellText(getRowCell(row, ['birthday_month', 'חודש יום הולדת'])),
-            birthday_benefit: cellText(getRowCell(row, ['birthday_benefit', 'הטבת יום הולדת'])),
-            regular_benefit: cellText(getRowCell(row, ['regular_benefit', 'הטבה קבועה', 'הטבה שוטפת'])),
-            voucher_stacking: cellText(getRowCell(row, ['voucher_stacking', 'כפל שוברים'])),
-            annual_fee: cellText(getRowCell(row, ['annual_fee', 'עלות שנתית'])),
-            notes: cellText(getRowCell(row, ['notes', 'הערות']))
-          };
-        })
+        .map((row, idx) => ({
+          club_id: cellText(getRowCell(row, ['club_id', 'מזהה מועדון'])) || `club_${idx + 1}`,
+          club_name: cellText(getRowCell(row, ['club_name', 'שם מועדון', 'מועדון'])),
+          participating_brands: cellText(getRowCell(row, ['participating_brands', 'מותגים משתתפים'])),
+          birthday_benefit: cellText(getRowCell(row, ['birthday_benefit', 'הטבת יום הולדת'])),
+          regular_benefit: cellText(getRowCell(row, ['regular_benefit', 'הטבה קבועה', 'הטבה שוטפת'])),
+          voucher_stacking: cellText(getRowCell(row, ['voucher_stacking', 'כפל שוברים'])),
+          annual_fee: cellText(getRowCell(row, ['annual_fee', 'עלות שנתית'])),
+          notes: cellText(getRowCell(row, ['notes', 'הערות']))
+        }))
         .filter(c => c.club_name);
     }
 
@@ -1451,8 +1484,9 @@
     }
 
     function getMatchedClubsForBrand(brand) {
-      if (!brand || !state.clubs.length) return [];
+      if (!brand || !state.clubs.length || !state.userProfile.clubIds.length) return [];
 
+      const selectedClubSet = new Set(state.userProfile.clubIds);
       const matched = [];
       const seenIds = new Set();
 
@@ -1464,21 +1498,23 @@
       const brandNamesToCheck = [
         brand.canonical_name,
         ...(brand.aliases || '').split(/[,;]+/)
-      ]
-        .map(s => stripParentheses(s).trim().toLowerCase())
-        .filter(Boolean);
+      ].map(s => stripParentheses(s).trim()).filter(Boolean);
 
       state.clubs.forEach(club => {
+        if (!selectedClubSet.has(club.club_id)) return;
+
         const clubNorm = normalizeClubKey(club.club_name);
-        const directMatch = brandClubTokens.some(tok => tok === clubNorm || tok.includes(clubNorm) || clubNorm.includes(tok));
+        const directMatch = brandClubTokens.some(tok =>
+          tok === clubNorm || tok.includes(clubNorm) || clubNorm.includes(tok)
+        );
 
         const participatingList = (club.participating_brands || '')
           .split(/[,;]+/)
-          .map(s => stripParentheses(s).trim().toLowerCase())
+          .map(s => stripParentheses(s).trim())
           .filter(Boolean);
 
         const brandInClubList = participatingList.some(pBrand =>
-          brandNamesToCheck.some(bName => bName === pBrand)
+          brandNamesToCheck.some(bName => brandTokenMatches(bName, pBrand))
         );
 
         if ((directMatch || brandInClubList) && !seenIds.has(club.club_id)) {
@@ -1490,21 +1526,12 @@
       return matched;
     }
 
-    /**
-     * Returns ONLY loyalty clubs whose `member_birth_date` parses to a valid month (1..12)
-     * matching the live current calendar month.
-     */
     function getActiveBirthdayClubs() {
       const currentMonth = new Date().getMonth() + 1;
-      return state.clubs.filter(club => {
-        const birthMonth = typeof club.birth_month === 'number'
-          ? club.birth_month
-          : parseBirthMonth(
-              club.member_birth_date_raw !== undefined ? club.member_birth_date_raw : club.member_birth_date,
-              club.member_birth_date_formatted
-            );
-        return birthMonth !== null && birthMonth === currentMonth;
-      });
+      if (state.userProfile.birthMonth !== currentMonth) return [];
+      if (!state.userProfile.clubIds.length) return [];
+      const selectedSet = new Set(state.userProfile.clubIds);
+      return state.clubs.filter(club => selectedSet.has(club.club_id));
     }
 
     function formatPercent(num) {
@@ -1641,17 +1668,23 @@
       const bannerCard = document.getElementById('birthdayBannerCard');
       const titleEl = document.getElementById('birthdayBannerTitle');
       const subtitleEl = document.getElementById('birthdayBannerSubtitle');
+      if (!bannerCard || !titleEl || !subtitleEl) return;
+
       const activeThisMonth = getActiveBirthdayClubs();
 
-      // Strictly hide the birthday strip when NO club has a member_birth_date in the current month
       if (activeThisMonth.length === 0) {
         bannerCard.classList.add('hidden');
         return;
       }
 
       bannerCard.classList.remove('hidden');
-      titleEl.textContent = 'חודש יום הולדת! יש לך הטבות פעילות';
-      subtitleEl.textContent = activeThisMonth.map(c => getDisplayClubShortName(c.club_name)).join(', ');
+      titleEl.textContent = '🎉 החודש חוגגים יום הולדת!';
+
+      const clubNames = activeThisMonth
+        .map(club => getDisplayClubShortName(club.club_name))
+        .join(', ');
+
+      subtitleEl.textContent = `הטבות: ${clubNames}`;
     }
 
     function computeFilteredBrands() {
@@ -1838,23 +1871,35 @@
       const clubContainer = document.getElementById('loyaltyClubContainer');
       if (clubs.length > 0) {
         clubContainer.classList.remove('hidden');
-        clubContainer.innerHTML = clubs.map(club => {
-          const shortHeName = getDisplayClubShortName(club.club_name);
-          return `
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#13294B] text-white">
-              <div class="text-right text-[12px] sm:text-[12.5px] font-medium text-white whitespace-nowrap truncate min-w-0">
-                קיים מועדון לקוחות • <strong class="font-bold">${escapeHtml(shortHeName)}</strong>
+          clubContainer.innerHTML = clubs.map((club, idx) => `
+            <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="clubStarGrad_${idx}" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FF2CDF" />
+                      <stop offset="100%" stop-color="#0014FF" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M12 2.75L14.35 8.15L20.15 8.85L15.8 12.75L17.05 18.45L12 15.5L6.95 18.45L8.2 12.75L3.85 8.85L9.65 8.15L12 2.75Z"
+                    fill="url(#clubStarGrad_${idx})"
+                  />
+                </svg>
+                <span class="text-[13px] font-semibold text-[#13294B] leading-snug truncate">
+                  יש לך מועדון לקוחות במותג
+                </span>
               </div>
+
               <button
                 type="button"
                 data-club-id="${escapeHtml(club.club_id)}"
-                class="club-details-btn text-[12px] px-3.5 py-1.5 shrink-0 cursor-pointer"
+                class="club-details-btn shrink-0 cursor-pointer"
               >
                 לפרטים
               </button>
             </div>
-          `;
-        }).join('');
+          `).join('');
       } else {
         clubContainer.classList.add('hidden');
         clubContainer.innerHTML = '';
@@ -2006,10 +2051,9 @@
 
       const blocks = [];
       if (club.birthday_benefit) {
-        const bdayDateNote = club.member_birth_date ? ` (${club.member_birth_date})` : '';
         blocks.push(`
           <div class="p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-1">
-            <div class="text-xs font-bold text-[#13294B]">הטבת יום הולדת${escapeHtml(bdayDateNote)}</div>
+            <div class="text-xs font-bold text-[#13294B]">🎂 הטבת יום הולדת</div>
             <p class="text-[13px] text-[#334155]">${escapeHtml(club.birthday_benefit)}</p>
           </div>
         `);
@@ -2049,7 +2093,8 @@
       openModal({
         badge: 'מועדון לקוחות',
         title: club.club_name,
-        bodyHtml: blocks.join('') || '<p class="text-xs text-[#64748B]">אין פרטים נוספים למועדון זה.</p>'
+        bodyHtml: blocks.join('') || '<p class="text-xs text-[#64748B]">אין פרטים נוספים למועדון זה.</p>',
+        showFooter: true
       });
     }
 
@@ -2057,35 +2102,19 @@
       const activeThisMonth = getActiveBirthdayClubs();
       if (activeThisMonth.length === 0) return;
 
-      const cardsHtml = activeThisMonth.map(club => {
-        return `
-          <div class="p-3.5 rounded-xl border border-[#13294B] bg-[#F8FAFC] space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-[14px] font-bold text-[#13294B]">${escapeHtml(getDisplayClubShortName(club.club_name))}</div>
-              ${
-                club.member_birth_date
-                  ? `<span class="text-[11px] font-semibold text-[#475569] tabular-nums">${escapeHtml(club.member_birth_date)}</span>`
-                  : ''
-              }
-            </div>
-            ${
-              club.birthday_benefit
-                ? `<p class="text-[13px] font-medium text-[#13294B]">${escapeHtml(club.birthday_benefit)}</p>`
-                : ''
-            }
-            ${
-              club.participating_brands
-                ? `<p class="text-[11.5px] text-[#475569] leading-relaxed"><strong class="font-semibold text-[#13294B]">מותגים משתתפים:</strong> ${escapeHtml(club.participating_brands)}</p>`
-                : ''
-            }
-          </div>
-        `;
-      }).join('');
+      const cardsHtml = activeThisMonth.map(club => `
+        <div class="p-3.5 rounded-xl border border-[#13294B] bg-[#F8FAFC] space-y-1.5">
+          <div class="text-[14px] font-bold text-[#13294B]">${escapeHtml(getDisplayClubShortName(club.club_name))}</div>
+          ${club.birthday_benefit ? `<p class="text-[13px] font-medium text-[#13294B]">${escapeHtml(club.birthday_benefit)}</p>` : ''}
+          ${club.participating_brands ? `<p class="text-[11.5px] text-[#475569] leading-relaxed"><strong class="font-semibold text-[#13294B]">מותגים משתתפים:</strong> ${escapeHtml(club.participating_brands)}</p>` : ''}
+        </div>
+      `).join('');
 
       openModal({
         badge: 'הטבות יום הולדת',
         title: 'הטבות יום הולדת פעילות החודש',
-        bodyHtml: cardsHtml
+        bodyHtml: cardsHtml,
+        showFooter: true
       });
     }
 
@@ -2116,21 +2145,78 @@
     }
 
     function renderWallet() {
-      document.getElementById('walletToggleBtn').setAttribute('aria-expanded', String(state.isWalletOpen));
-      document.getElementById('walletCountBadge').textContent = `(${state.walletCards.length})`;
-      document.getElementById('walletAccordionBody').classList.toggle('hidden', !state.isWalletOpen);
-      document.getElementById('walletChevron').style.transform = state.isWalletOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-      document.getElementById('walletCardsList').innerHTML = state.walletCards.length
-        ? state.walletCards.map(card => `
-            <button type="button" data-wallet-card-id="${card.id}" class="w-full min-h-[44px] px-4 py-2.5 hover:bg-[#F8FAFC] transition cursor-pointer flex items-center justify-between gap-3 text-right">
-              <span class="flex items-center gap-2 min-w-0">
-                <span class="text-[14px] font-semibold text-[#13294B] truncate">${escapeHtml(card.name)}</span>
-                ${!card.isLinked ? '<span class="text-[10.5px] px-2 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] shrink-0">הזנה ידנית</span>' : ''}
+      const toggleBtn = document.getElementById('walletToggleBtn');
+      const countBadge = document.getElementById('walletCountBadge');
+      const bodyEl = document.getElementById('walletAccordionBody');
+      const listEl = document.getElementById('walletCardsList');
+      const chevron = document.getElementById('walletChevron');
+      const tabVouchersBtn = document.getElementById('walletTabVouchersBtn');
+      const tabClubsBtn = document.getElementById('walletTabClubsBtn');
+      const tabVouchersPanel = document.getElementById('walletTabVouchersPanel');
+      const tabClubsPanel = document.getElementById('walletTabClubsPanel');
+
+      if (!toggleBtn || !countBadge || !bodyEl || !listEl || !chevron) return;
+
+      const cardsCount = state.walletCards.length;
+      const clubsCount = state.userProfile.clubIds.length;
+      countBadge.textContent = clubsCount > 0
+        ? `${cardsCount} כרטיסים • ${clubsCount} מועדונים`
+        : `(${cardsCount})`;
+
+      toggleBtn.setAttribute('aria-expanded', String(state.isWalletOpen));
+      bodyEl.classList.toggle('hidden', !state.isWalletOpen);
+      chevron.style.transform = state.isWalletOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+
+      // Keep both inner tabs strictly on one line with identical font weight to prevent layout shift
+      const isVouchersTab = state.walletActiveTab === 'vouchers';
+      if (tabVouchersBtn && tabClubsBtn && tabVouchersPanel && tabClubsPanel) {
+        tabVouchersBtn.className = isVouchersTab
+          ? 'py-2 px-1.5 rounded-lg text-[12px] font-semibold bg-[#13294B] text-white cursor-pointer transition text-center whitespace-nowrap truncate'
+          : 'py-2 px-1.5 rounded-lg text-[12px] font-semibold text-[#475569] hover:text-[#13294B] cursor-pointer transition text-center whitespace-nowrap truncate';
+        tabVouchersBtn.setAttribute('aria-selected', String(isVouchersTab));
+
+        tabClubsBtn.className = !isVouchersTab
+          ? 'py-2 px-1.5 rounded-lg text-[12px] font-semibold bg-[#13294B] text-white cursor-pointer transition text-center whitespace-nowrap truncate'
+          : 'py-2 px-1.5 rounded-lg text-[12px] font-semibold text-[#475569] hover:text-[#13294B] cursor-pointer transition text-center whitespace-nowrap truncate';
+        tabClubsBtn.setAttribute('aria-selected', String(!isVouchersTab));
+
+        tabVouchersPanel.classList.toggle('hidden', !isVouchersTab);
+        tabClubsPanel.classList.toggle('hidden', isVouchersTab);
+      }
+
+      if (cardsCount === 0) {
+        listEl.innerHTML = `
+          <div class="px-4 py-4 text-center text-[12.5px] text-[#64748B]">
+            עדיין לא נוספו כרטיסים לארנק
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.walletCards.map(card => `
+          <button
+            type="button"
+            data-wallet-card-id="${card.id}"
+            class="w-full min-h-[44px] px-4 py-2.5 hover:bg-[#F8FAFC] transition cursor-pointer flex items-center justify-between gap-3 text-right"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[14px] font-semibold text-[#13294B] truncate">
+                ${escapeHtml(card.name)}
               </span>
-              <span class="text-[14.5px] font-extrabold text-[#13294B] tabular-nums shrink-0">${escapeHtml(formatCurrency(card.balance))}</span>
-            </button>
-          `).join('')
-        : '<div class="px-4 py-4 text-center text-[12.5px] text-[#64748B]">עדיין לא נוספו כרטיסים לארנק</div>';
+              ${
+                !card.isLinked
+                  ? `<span class="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] shrink-0">
+                      הזנה ידנית
+                    </span>`
+                  : ''
+              }
+            </div>
+            <span class="text-[14.5px] font-extrabold text-[#13294B] tabular-nums shrink-0">
+              ${escapeHtml(formatCurrency(card.balance))}
+            </span>
+          </button>
+        `).join('');
+      }
+
+      renderWalletProfileTab();
     }
 
     function loadWalletCards() {
@@ -2265,6 +2351,83 @@
       if (balanceInput && !isCustom) balanceInput.focus();
     }
 
+    function loadUserProfile() {
+      try {
+        const raw = localStorage.getItem(USER_PROFILE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            birthDay: parsed.birthDay ? Number(parsed.birthDay) : null,
+            birthMonth: parsed.birthMonth ? Number(parsed.birthMonth) : null,
+            clubIds: Array.isArray(parsed.clubIds) ? parsed.clubIds : []
+          };
+        }
+      } catch (err) {
+        console.warn('Unable to read user profile from localStorage:', err);
+      }
+      return { birthDay: null, birthMonth: null, clubIds: [] };
+    }
+
+    function saveUserProfile(profile) {
+      try {
+        localStorage.setItem(USER_PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      } catch (err) {
+        console.warn('Unable to save user profile to localStorage:', err);
+      }
+    }
+
+    function populateBirthDayOptions() {
+      const daySelect = document.getElementById('profileBirthDay');
+      if (!daySelect || daySelect.options.length > 1) return;
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement('option');
+        opt.value = String(d);
+        opt.textContent = String(d);
+        daySelect.appendChild(opt);
+      }
+    }
+
+    function renderWalletProfileTab() {
+      populateBirthDayOptions();
+
+      const daySelect = document.getElementById('profileBirthDay');
+      const monthSelect = document.getElementById('profileBirthMonth');
+      const chipsContainer = document.getElementById('profileClubsChips');
+      const countEl = document.getElementById('profileSelectedClubsCount');
+      if (!daySelect || !monthSelect || !chipsContainer || !countEl) return;
+
+      daySelect.value = state.userProfile.birthDay ? String(state.userProfile.birthDay) : '';
+      monthSelect.value = state.userProfile.birthMonth ? String(state.userProfile.birthMonth) : '';
+
+      const selectedSet = new Set(state.userProfile.clubIds);
+      countEl.textContent = `${selectedSet.size} נבחרו`;
+
+      chipsContainer.innerHTML = state.clubs.map(club => {
+        const isSelected = selectedSet.has(club.club_id);
+        return `
+          <button
+            type="button"
+            data-profile-club-id="${escapeHtml(club.club_id)}"
+            aria-pressed="${isSelected}"
+            class="club-chip ${isSelected ? 'is-selected' : ''} px-2.5 py-1 rounded-full text-[11.5px] leading-tight cursor-pointer flex items-center gap-1"
+          >
+            ${isSelected ? '<span aria-hidden="true">✓</span>' : ''}
+            <span>${escapeHtml(getDisplayClubShortName(club.club_name))}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function brandTokenMatches(a, b) {
+      const cleanA = stripParentheses(a).trim();
+      const cleanB = stripParentheses(b).trim();
+      if (!cleanA || !cleanB) return false;
+      if (cleanA.toLowerCase() === 'fix' || cleanB.toLowerCase() === 'fix') {
+        return cleanA === cleanB;
+      }
+      return cleanA.toLowerCase() === cleanB.toLowerCase();
+    }
+
     function bindEventListeners() {
       document.getElementById('walletToggleBtn').addEventListener('click', () => {
         state.isWalletOpen = !state.isWalletOpen;
@@ -2275,6 +2438,66 @@
         const button = event.target.closest('button[data-wallet-card-id]');
         if (button) openWalletCardModal(Number(button.dataset.walletCardId));
       });
+      const walletTabVouchersBtn = document.getElementById('walletTabVouchersBtn');
+      if (walletTabVouchersBtn) {
+        walletTabVouchersBtn.addEventListener('click', () => {
+          state.walletActiveTab = 'vouchers';
+          renderWallet();
+        });
+      }
+
+      const walletTabClubsBtn = document.getElementById('walletTabClubsBtn');
+      if (walletTabClubsBtn) {
+        walletTabClubsBtn.addEventListener('click', () => {
+          state.walletActiveTab = 'clubs';
+          renderWallet();
+        });
+      }
+
+      // Birthday selects
+      const profileBirthDay = document.getElementById('profileBirthDay');
+      const profileBirthMonth = document.getElementById('profileBirthMonth');
+      const handleBirthdayChange = () => {
+        state.userProfile.birthDay = profileBirthDay && profileBirthDay.value ? Number(profileBirthDay.value) : null;
+        state.userProfile.birthMonth = profileBirthMonth && profileBirthMonth.value ? Number(profileBirthMonth.value) : null;
+        saveUserProfile(state.userProfile);
+        renderBirthdayBanner();
+        renderSelectedBrandWorkspace();
+        showToast('תאריך יום ההולדת נשמר');
+      };
+      if (profileBirthDay) profileBirthDay.addEventListener('change', handleBirthdayChange);
+      if (profileBirthMonth) profileBirthMonth.addEventListener('change', handleBirthdayChange);
+
+      // Club chips toggle
+      const profileClubsChips = document.getElementById('profileClubsChips');
+      if (profileClubsChips) {
+        profileClubsChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-profile-club-id]');
+          if (!btn) return;
+          const clubId = btn.getAttribute('data-profile-club-id');
+          const idx = state.userProfile.clubIds.indexOf(clubId);
+          if (idx >= 0) {
+            state.userProfile.clubIds.splice(idx, 1);
+          } else {
+            state.userProfile.clubIds.push(clubId);
+          }
+          saveUserProfile(state.userProfile);
+          renderWallet();
+          renderBirthdayBanner();
+          renderSelectedBrandWorkspace();
+        });
+      }
+
+      // Save & Close wallet button
+      const walletSaveCloseBtn = document.getElementById('walletSaveCloseBtn');
+      if (walletSaveCloseBtn) {
+        walletSaveCloseBtn.addEventListener('click', () => {
+          state.isWalletOpen = false;
+          renderWallet();
+          showToast('הבחירות נשמרו');
+        });
+      }
+
       const modalBody = document.getElementById('appModalBody');
       modalBody.addEventListener('change', event => {
         if (event.target.id !== 'walletVoucherSelect') return;
