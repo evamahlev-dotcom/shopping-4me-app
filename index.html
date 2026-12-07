@@ -850,62 +850,33 @@
     ];
 
     const FALLBACK_CLUBS = [
-      {
-        club_id: 'club_01',
-        club_name: 'דרים קארד (Dream Card)',
-        participating_brands: 'פוקס, פוקס הום, ללין, אמריקן איגל, ארי, מנגו, בילבונג, דה צ\'ילדרנס פלייס, פוט לוקר, טרמינל איקס, שילב, מיננה, פליינג טייגר, יאנגה, סאנגלאס האט, קוויקסילבר, בורדריידרס, רובי ביי, קונברס',
-        member_birth_date: '16/06/1986',
-        member_birth_date_raw: '16/06/1986',
-        member_birth_date_formatted: '16/06/1986',
-        birth_month: 6,
-        birthday_month: 'יוני (6)',
-        birthday_benefit: '30% הנחה ביום הולדת',
-        regular_benefit: '10% קאש בק בכל קנייה, הנחות בסניפים',
-        voucher_stacking: '',
-        annual_fee: '70 ש"ח',
-        notes: 'ניתן להזין/לעדכן תאריכי לידה נוספים של בני משפחה בשורות נפרדות'
-      },
-      {
-        club_id: 'club_02',
-        club_name: 'מועדון דלתא (Delta)',
-        participating_brands: 'דלתא (Delta), FIX, Bath & Body Works',
-        member_birth_date: '16/06/1986',
-        member_birth_date_raw: '16/06/1986',
-        member_birth_date_formatted: '16/06/1986',
-        birth_month: 6,
-        birthday_month: 'יוני (6)',
-        birthday_benefit: '15% הנחה ביום הולדת בכל המותגים',
-        regular_benefit: 'צבירה ושימוש בנקודות ברשתות דלתא, FIX ו-Bath & Body Works',
-        voucher_stacking: '',
-        annual_fee: '',
-        notes: ''
-      },
-      {
-        club_id: 'club_03',
-        club_name: 'מועדון הפנינג (Happening)',
-        participating_brands: 'הפנינג (Happening)',
-        member_birth_date: '',
-        member_birth_date_raw: '',
-        member_birth_date_formatted: '',
-        birth_month: null,
-        birthday_month: '',
-        birthday_benefit: 'הטבת יום הולדת לחברי מועדון',
-        regular_benefit: 'צבירת נקודות',
-        voucher_stacking: '',
-        annual_fee: '',
-        notes: ''
-      }
+      { club_id: 'club_01', club_name: 'דרים קארד (Dream Card)', participating_brands: "פוקס, פוקס הום, ללין, אמריקן איגל, ארי, מנגו, בילבונג, דה צ'ילדרנס פלייס, פוט לוקר, טרמינל איקס, שילב, מיננה, פליינג טייגר, יאנגה, סאנגלאס האט, קוויקסילבר, בורדריידרס, רובי ביי, קונברס", birthday_benefit: '30% הנחה על קנייה אחת בחודש יום ההולדת בכל מותג, עד 500 ₪', regular_benefit: '10% קאש בק בכל קנייה, הנחות בסניפים', voucher_stacking: '', annual_fee: '70 ש"ח', notes: '' },
+      { club_id: 'club_02', club_name: 'מועדון דלתא (Delta)', participating_brands: 'דלתא, fix, Bath & Body Works', birthday_benefit: '15% הנחה ביום הולדת בכל המותגים', regular_benefit: 'צבירה ושימוש בנקודות ברשתות דלתא, fix ו-Bath & Body Works', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_03', club_name: 'מועדון הפנינג (Happening)', participating_brands: 'הפנינג', birthday_benefit: 'הטבת יום הולדת לחברי מועדון', regular_benefit: 'צבירת נקודות', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_04', club_name: 'DREAMCARD VIP (כרטיס אשראי)', participating_brands: "פוקס, פוקס הום, ללין, אמריקן איגל, ארי, מנגו, בילבונג, דה צ'ילדרנס פלייס, פוט לוקר, טרמינל איקס, שילב, מיננה, פליינג טייגר, יאנגה, סאנגלאס האט, קוויקסילבר, בורדריידרס, רובי ביי, קונברס", birthday_benefit: '30% הנחה בחודש יום ההולדת עד 1,000 ₪ בכל מותג', regular_benefit: 'צבירת נקודות מוגדלת והטבות VIP', voucher_stacking: '', annual_fee: 'כרטיס אשראי', notes: '' },
+      { club_id: 'club_05', club_name: 'מועדון אוהב ציון', participating_brands: 'FIX, נעמן, ורדינון, טבע נאות', birthday_benefit: 'הטבת יום הולדת בחודש יום ההולדת', regular_benefit: 'צבירת נקודות והנחות מועדון', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_06', club_name: 'Super Friends (קבוצת בריל)', participating_brands: 'גלי, סולוג, ניין ווסט, לי קופר, נאוטיקה, טימברלנד, אימפוריום', birthday_benefit: '30% הנחה בחודש יום ההולדת', regular_benefit: 'צבירת נקודות 10%', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_07', club_name: 'מועדון CU (קסטרו)', participating_brands: 'קסטרו, קסטרו הום, הודיס, קרולינה למקה, אורבניקה, איב רושה, טופ טן', birthday_benefit: '20% הנחה בחודש יום ההולדת', regular_benefit: 'צבירת נקודות בכל רשתות קבוצת קסטרו', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_08', club_name: 'קל גב', participating_brands: 'קל גב', birthday_benefit: 'הטבת יום הולדת בחודש יום ההולדת', regular_benefit: 'הנחות לחברי מועדון', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_09', club_name: 'מועדון אייס', participating_brands: 'אייס, אוטודיפו, אייס אוטודיפו', birthday_benefit: '50 ₪ מתנה בחודש יום ההולדת', regular_benefit: 'צבירת נקודות ומבצעי מועדון', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_10', club_name: 'מועדון SOHO', participating_brands: 'סוהו, SOHO', birthday_benefit: '50 ₪ מתנה לקנייה בסוהו בקנייה מ-99 ₪, בתוקף 30 יום מיום ההולדת', regular_benefit: 'הנחות ומבצעים לחברים', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_11', club_name: "מועדון עונות ג'אמפ", participating_brands: "עונות, ג'אמפ", birthday_benefit: 'הטבת יום הולדת בחודש יום ההולדת', regular_benefit: 'צבירת נקודות והנחות', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_12', club_name: 'מועדון קבוצת גולף', participating_brands: 'גולף, GOLF, גולף אנד קו, אינטימה, פולגת, עדיקה, כיתן', birthday_benefit: 'כפל נקודות על הקנייה הראשונה בחודש יום ההולדת, ליום אחד', regular_benefit: 'צבירת נקודות ברשתות קבוצת גולף', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_13', club_name: "איל מקיאג'", participating_brands: "איל מקיאג', IL MAKIAGE", birthday_benefit: 'מתנת יום הולדת / שובר הנחה בחודש יום ההולדת', regular_benefit: 'מבצעי מועדון', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_14', club_name: 'MY ROLADIN', participating_brands: 'רולדין, Roladin', birthday_benefit: 'הטבה חד פעמית ב-SMS בין ה-1 ל-3 בחודש', regular_benefit: 'צבירת נקודות באפליקציה', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_15', club_name: 'מועדון H&O', participating_brands: "H&O, אייץ' אנד או, קרטרס", birthday_benefit: 'הטבת יום הולדת בחודש יום ההולדת', regular_benefit: 'צבירת נקודות והנחות', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_16', club_name: "מקדונלד'ס (אפליקציה)", participating_brands: "מקדונלד'ס, McDonald's", birthday_benefit: 'הטבת יום הולדת באפליקציה', regular_benefit: 'צבירת מק-קוינס', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_17', club_name: 'קפה גרג', participating_brands: 'קפה גרג, Greg', birthday_benefit: "וופל בלגי או פנקייק מתנה בקנייה מ-150 ₪, א'-ו'", regular_benefit: 'צבירת נקודות במועדון', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_18', club_name: 'Promise Cosmetics', participating_brands: 'Promise Cosmetics, פרומיס', birthday_benefit: 'הטבת יום הולדת לחברות מועדון', regular_benefit: 'הנחות באתר', voucher_stacking: '', annual_fee: '', notes: '' },
+      { club_id: 'club_19', club_name: 'הוניגמן', participating_brands: 'הוניגמן, Honigman', birthday_benefit: 'הטבת יום הולדת בחודש יום ההולדת', regular_benefit: 'צבירת נקודות', voucher_stacking: '', annual_fee: '', notes: '' }
     ];
 
-    // Helper to build clean fallback brand records
     function makeFallbackBrand(id, name, aliases, flags = {}, loyalty = '', manualNotes = '') {
       return {
         brand_id: id,
         canonical_name: name,
         aliases: aliases || '',
         category: '',
-        best_voucher: '',
-        best_discount: 0,
         tav_hazahav: Boolean(flags.tav_hazahav),
         tav_hazahav_online: Boolean(flags.tav_hazahav_online),
         rami_levy: Boolean(flags.rami_levy),
@@ -921,6 +892,9 @@
         htz_eat: Boolean(flags.htz_eat),
         htz_online: Boolean(flags.htz_online),
         htz_dreamcard: Boolean(flags.htz_dreamcard),
+        buyme: Boolean(flags.buyme),
+        buyme_online: Boolean(flags.buyme_online),
+        gifta: Boolean(flags.gifta),
         loyalty_clubs: loyalty,
         manual_notes: manualNotes
       };
@@ -931,34 +905,34 @@
       makeFallbackBrand('b02', 'סופר-פארם', 'Super-Pharm, סופר פארם', { superpharm: true, htz_allin: true, htz_online: true, tav_hazahav: true }),
       makeFallbackBrand('b03', 'רמי לוי', 'Rami Levy, רמי לוי שיווק השקמה', { rami_levy: true, rami_levy_online: true }),
       makeFallbackBrand('b04', 'קרפור', 'Carrefour, מגה, יינות ביתן', { tav_plus: true, tav_plus_online: true }),
-      makeFallbackBrand('b05', 'קסטרו', 'Castro', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, tav_plus: true, rami_levy: true }),
-      makeFallbackBrand('b06', 'קסטרו הום', 'Castro Home', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }),
-      makeFallbackBrand('b07', 'הודיס', 'Hoodies', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, tav_hazahav: true, tav_plus: true }),
-      makeFallbackBrand('b08', 'קרולינה למקה', 'Carolina Lemke', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, tav_hazahav: true }),
-      makeFallbackBrand('b09', 'אורבניקה', 'Urbanica', { b_shopping: true, love: true, htz_allin: true, tav_hazahav: true }),
-      makeFallbackBrand('b10', 'איב רושה', 'Yves Rocher', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true }),
-      makeFallbackBrand('b11', 'פוקס', 'FOX', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
-      makeFallbackBrand('b12', 'פוקס הום', 'FOX HOME', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
-      makeFallbackBrand('b13', 'ללין', 'Laline', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b05', 'קסטרו', 'Castro', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, tav_plus: true, rami_levy: true, buyme: true, buyme_online: true, gifta: true }, 'מועדון CU (קסטרו)'),
+      makeFallbackBrand('b06', 'קסטרו הום', 'Castro Home', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, buyme: true }, 'מועדון CU (קסטרו)'),
+      makeFallbackBrand('b07', 'הודיס', 'Hoodies', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, tav_hazahav: true, tav_plus: true }, 'מועדון CU (קסטרו)'),
+      makeFallbackBrand('b08', 'קרולינה למקה', 'Carolina Lemke', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, tav_hazahav: true }, 'מועדון CU (קסטרו)'),
+      makeFallbackBrand('b09', 'אורבניקה', 'Urbanica', { b_shopping: true, love: true, htz_allin: true, tav_hazahav: true }, 'מועדון CU (קסטרו)'),
+      makeFallbackBrand('b10', 'איב רושה', 'Yves Rocher', { b_shopping: true, love: true, htz_allin: true, htz_gift: true, htz_online: true }, 'מועדון CU (קסטרו)'),
+      makeFallbackBrand('b11', 'פוקס', 'FOX', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true, buyme: true, gifta: true }, 'דרים קארד'),
+      makeFallbackBrand('b12', 'פוקס הום', 'FOX HOME', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true, buyme: true }, 'דרים קארד'),
+      makeFallbackBrand('b13', 'ללין', 'Laline', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, buyme: true }, 'דרים קארד'),
       makeFallbackBrand('b14', 'אמריקן איגל', 'American Eagle', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
       makeFallbackBrand('b15', 'ארי', 'Aerie', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true }, 'דרים קארד'),
-      makeFallbackBrand('b16', 'מנגו', 'Mango', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b16', 'מנגו', 'Mango', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_plus: true, tav_hazahav: true, buyme: true, buyme_online: true }, 'דרים קארד'),
       makeFallbackBrand('b17', 'בילבונג', 'Billabong', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, tav_plus: true, tav_hazahav: true }, 'דרים קארד'),
-      makeFallbackBrand('b18', 'דה צ\'ילדרנס פלייס', 'The Children\'s Place, TCP', { b_shopping: true, htz_dreamcard: true, htz_allin: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b18', "דה צ'ילדרנס פלייס", "The Children's Place, TCP", { b_shopping: true, htz_dreamcard: true, htz_allin: true, tav_hazahav: true }, 'דרים קארד'),
       makeFallbackBrand('b19', 'פוט לוקר', 'Foot Locker', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
-      makeFallbackBrand('b20', 'טרמינל איקס', 'Terminal X', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_online: true }, 'דרים קארד'),
-      makeFallbackBrand('b21', 'שילב', 'Shilav', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'דרים קארד'),
+      makeFallbackBrand('b20', 'טרמינל איקס', 'Terminal X', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_online: true, buyme: true, buyme_online: true }, 'דרים קארד'),
+      makeFallbackBrand('b21', 'שילב', 'Shilav', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, buyme: true }, 'דרים קארד'),
       makeFallbackBrand('b22', 'מיננה', 'Minene', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true, htz_online: true }, 'דרים קארד'),
       makeFallbackBrand('b23', 'פליינג טייגר', 'Flying Tiger Copenhagen', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
       makeFallbackBrand('b24', 'יאנגה', 'Yanga', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_gift: true }, 'דרים קארד'),
       makeFallbackBrand('b25', 'סאנגלאס האט', 'Sunglass Hut', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
-      makeFallbackBrand('b26', 'קוויקסילבר', 'Quiksilver', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
-      makeFallbackBrand('b27', 'קונברס', 'Converse', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_online: true }, 'דרים קארד'),
-      makeFallbackBrand('b28', 'בורדריידרס', 'Boardriders', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
-      makeFallbackBrand('b29', 'רובי ביי', 'Ruby Bay', { b_shopping: true, htz_dreamcard: true, htz_allin: true }, 'דרים קארד'),
-      makeFallbackBrand('b30', 'דלתא', 'Delta', { b_shopping: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, tav_plus: true, rami_levy: true }, 'מועדון דלתא'),
-      makeFallbackBrand('b31', 'FIX', 'פיקס', { b_shopping: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'מועדון דלתא'),
-      makeFallbackBrand('b32', 'הפנינג', 'Happening', { b_shopping: true, htz_allin: true, htz_gift: true, tav_hazahav: true, rami_levy: true }, 'מועדון הפנינג')
+      makeFallbackBrand('b26', 'קונברס', 'Converse', { b_shopping: true, htz_dreamcard: true, htz_allin: true, htz_online: true }, 'דרים קארד'),
+      makeFallbackBrand('b27', 'דלתא', 'Delta', { b_shopping: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true, tav_plus: true, rami_levy: true }, 'מועדון דלתא'),
+      makeFallbackBrand('b28', 'fix', 'פיקס דלתא', { b_shopping: true, htz_allin: true, htz_gift: true, htz_online: true, tav_hazahav: true }, 'מועדון דלתא'),
+      makeFallbackBrand('b29', 'FIX', 'פיקס אוהב ציון', { b_shopping: true, htz_allin: true, tav_hazahav: true }, 'מועדון אוהב ציון'),
+      makeFallbackBrand('b30', 'הפנינג', 'Happening', { b_shopping: true, htz_allin: true, htz_gift: true, tav_hazahav: true, rami_levy: true }, 'מועדון הפנינג'),
+      makeFallbackBrand('b31', 'גולף', 'GOLF', { b_shopping: true, htz_allin: true, htz_gift: true, tav_hazahav: true, buyme: true }, 'מועדון קבוצת גולף'),
+      makeFallbackBrand('b32', 'סוהו', 'SOHO', { htz_allin: true, htz_gift: true, buyme: true }, 'מועדון SOHO')
     ];
 
     /* =========================================================================
@@ -1327,8 +1301,13 @@
       }).filter(Boolean))];
     }
 
-    function mergeBuymeBrands(brands, buymeBrands) {
-      const merged = brands.map(brand => ({ ...brand, buyme: false, buyme_online: false, buyme_options: [] }));
+    function mergeBuymeBrands(brands, buymeBrands, { useSnapshot = false } = {}) {
+      const merged = brands.map(brand => ({
+        ...brand,
+        buyme: useSnapshot && Boolean(brand.buyme),
+        buyme_online: useSnapshot && Boolean(brand.buyme_online),
+        buyme_options: []
+      }));
       const byName = new Map();
       const indexBrand = brand => {
         brandMatchKeys(brand.canonical_name, brand.aliases).forEach(key => {
@@ -1420,7 +1399,9 @@
           state.buymeStatus = 'live';
         }
         state.vouchers = [...state.vouchers.filter(v => v.voucher_id !== 'buyme'), { ...BUYME_VOUCHER }];
-        state.brands = mergeBuymeBrands(state.brands, state.buymeBrands);
+        state.brands = mergeBuymeBrands(state.brands, state.buymeBrands, {
+          useSnapshot: state.dataSource === 'offline' && state.buymeStatus === 'unavailable'
+        });
         refreshBtn.disabled = false;
         refreshIcon.classList.remove('spinning');
         populateProviderDropdown();
