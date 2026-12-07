@@ -319,35 +319,53 @@
   <main class="max-w-[480px] mx-auto px-4 pt-4 space-y-4">
 
     <!-- 2. GOOGLE SHEETS SYNC STATUS CARD -->
-    <section aria-label="סטטוס חיבור לנתונים" class="clean-card px-4 py-3 flex items-center justify-between gap-3">
-      <div class="space-y-0.5 text-right min-w-0">
-        <div id="syncStatusTitle" class="text-[12.5px] font-bold text-[#13294B] leading-snug">
+    <section aria-label="סטטוס חיבור לנתונים" class="clean-card px-3.5 py-2 flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right min-w-0">
+        <span id="syncStatusTitle" class="text-[11.5px] font-semibold text-[#64748B]" role="status">
           טוען נתונים מ-Google Sheets...
-        </div>
-        <div class="text-[11px] font-medium text-[#64748B]">
-          טעינה אחרונה:
-        </div>
-        <div id="syncTimestamp" class="text-[11.5px] font-medium text-[#475569] tabular-nums" dir="ltr">
+        </span>
+        <span id="syncTimestamp" class="text-[11.5px] font-semibold text-[#13294B] tabular-nums" dir="ltr">
           —
-        </div>
+        </span>
       </div>
 
       <button
         id="refreshDataBtn"
         type="button"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-[#F8FAFC] text-[#13294B] text-xs font-semibold cursor-pointer transition active:scale-95 shrink-0"
+        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white text-[#13294B] text-[11.5px] font-semibold cursor-pointer transition active:scale-95 shrink-0"
       >
         <svg id="refreshIcon" class="w-3.5 h-3.5 text-[#13294B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        <span>רענון נתונים</span>
+        <span>רענון</span>
       </button>
     </section>
 
+    <section
+      id="birthdayBannerCard"
+      aria-label="הטבות יום הולדת במועדונים"
+      role="button"
+      tabindex="0"
+      class="hidden clean-card overflow-hidden cursor-pointer hover:border-[#13294B]/35 transition group"
+    >
+      <div class="birthday-accent-bar"></div>
+      <div class="px-4 py-3 flex items-center justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+          <div id="birthdayBannerTitle" class="text-[13.5px] font-bold text-[#13294B] leading-snug">
+            הטבות יום הולדת במועדונים שלך
+          </div>
+          <p id="birthdayBannerSubtitle" class="text-[12px] text-[#475569] truncate"></p>
+        </div>
+        <span class="text-[12px] font-semibold text-[#13294B] underline underline-offset-2 shrink-0 group-hover:opacity-75">
+          לפרטים
+        </span>
+      </div>
+    </section>
+
     <!-- 3. STATS & VOUCHER PROVIDER FILTER ROW -->
-    <section aria-label="נתוני מאגר וסינון ספקים" class="clean-card px-4 py-3 flex items-center justify-between gap-3">
+    <section aria-label="נתוני מאגר וסינון ספקים" class="clean-card px-3.5 py-2.5 flex items-center justify-between gap-2">
       <!-- Dynamic Brand & Voucher Counters ONLY (no 30% max discount stat) -->
-      <div class="flex items-center gap-4 sm:gap-5">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
         <div class="text-right">
           <div id="statBrandsCount" class="text-xl font-extrabold text-[#13294B] leading-none tabular-nums">
             —
@@ -370,16 +388,16 @@
       </div>
 
       <!-- Dynamic Provider Checkbox Dropdown -->
-      <div class="flex flex-col items-end gap-1 shrink-0 min-w-[126px]">
+      <div class="flex flex-col items-end gap-1 shrink-0 w-[108px] sm:w-[130px]">
         <span id="providerFilterLabel" class="text-[11px] font-semibold text-[#64748B]">
           ספקי שוברים
         </span>
-        <details id="providerFilterDropdown" class="relative w-full max-w-[155px]">
+        <details id="providerFilterDropdown" class="relative w-full">
           <summary
             id="providerFilterToggle"
             aria-labelledby="providerFilterLabel providerFilterSummary"
             aria-controls="providerFilterOptions"
-            class="list-none flex items-center justify-between gap-2 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white px-2.5 py-2 text-xs font-semibold text-[#13294B] focus-visible:outline focus-visible:outline-2 cursor-pointer transition"
+            class="list-none flex items-center justify-between gap-1.5 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white px-2 py-1.5 text-[11.5px] font-semibold text-[#13294B] focus-visible:outline focus-visible:outline-2 cursor-pointer transition"
           >
             <span id="providerFilterSummary" class="truncate">הכל</span>
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -388,36 +406,11 @@
           </summary>
           <fieldset
             id="providerFilterOptions"
-            class="absolute left-0 z-30 mt-2 w-[220px] max-h-[260px] overflow-y-auto rounded-xl border border-[#DCE3EE] bg-white p-2 shadow-sm"
+            class="absolute left-0 z-30 mt-2 w-[210px] max-h-[260px] overflow-y-auto rounded-xl border border-[#DCE3EE] bg-white p-2 shadow-sm"
           >
             <legend class="sr-only">סינון לפי ספקי שוברים</legend>
           </fieldset>
         </details>
-      </div>
-    </section>
-
-    <!-- 4. MONTHLY BIRTHDAY BENEFIT BANNER (Hidden by default; shown ONLY when a club matches current calendar month) -->
-    <section
-      id="birthdayBannerCard"
-      aria-label="הטבות יום הולדת במועדונים"
-      role="button"
-      tabindex="0"
-      class="hidden clean-card overflow-hidden cursor-pointer hover:border-[#13294B]/35 transition group"
-    >
-      <div class="birthday-accent-bar"></div>
-      <div class="px-4 py-3 flex items-center justify-between gap-3">
-        <div class="space-y-0.5 min-w-0">
-          <div id="birthdayBannerTitle" class="text-[13.5px] font-bold text-[#13294B] leading-snug">
-            הטבות יום הולדת במועדונים שלך
-          </div>
-          <p id="birthdayBannerSubtitle" class="text-[12px] text-[#475569] truncate">
-            דרים קארד, דלתא, הפנינג
-          </p>
-        </div>
-
-        <span class="text-[12px] font-semibold text-[#13294B] underline underline-offset-2 shrink-0 group-hover:opacity-75">
-          לצפייה בהטבות
-        </span>
       </div>
     </section>
 
@@ -451,14 +444,14 @@
           type="text"
           value=""
           autocomplete="off"
-          placeholder="חפשי מותג"
+          placeholder="חיפוש מותג"
           class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white pr-10 pl-10 py-3 text-[15px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
         />
 
         <button
           id="clearSearchInputBtn"
           type="button"
-          aria-label="נקה טקסט חיפוש"
+          aria-label="ניקוי טקסט חיפוש"
           class="hidden absolute left-2.5 text-[#64748B] hover:text-[#13294B] text-xs font-bold p-2 cursor-pointer"
         >
           ✕
@@ -486,7 +479,7 @@
           class="hidden mt-2 rounded-xl border border-[#DCE3EE] bg-white shadow-sm overflow-hidden"
         >
           <div class="flex items-center justify-between px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-medium text-[#64748B]">
-            <span>בחרי מותג מהרשימה</span>
+            <span>בחירת מותג מהרשימה</span>
             <span id="dropdownMatchesCount" class="tabular-nums">0 מותגים</span>
           </div>
 
@@ -1564,9 +1557,9 @@
       }
       document.getElementById('providerFilterSummary').textContent = state.providerFilters === null
         ? 'הכל'
-        : selectedCount === 0 ? 'לא נבחרו ספקים'
+        : selectedCount === 0 ? 'ללא'
         : selectedCount === 1 ? state.providerFilters[0]
-        : `${selectedCount} ספקים נבחרו`;
+        : `${selectedCount} נבחרו`;
     }
 
     function renderSyncStatus() {
