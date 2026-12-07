@@ -604,7 +604,7 @@
         <!-- Populated dynamically -->
       </div>
 
-      <div class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
+      <div id="appModalFooter" class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
         <button
           id="appModalCloseBtn"
           type="button"
@@ -769,9 +769,9 @@
        2. APPLICATION STATE
        ========================================================================= */
     const state = {
-      vouchers: [],
-      brands: [],
-      clubs: [],
+      vouchers: [...FALLBACK_VOUCHERS, { ...BUYME_VOUCHER }],
+      brands: FALLBACK_BRANDS.map(b => ({ ...b })),
+      clubs: FALLBACK_CLUBS.map(c => ({ ...c })),
       buymeBrands: [],
       buymeStatus: 'loading',
       dataSource: 'loading', // 'loading' | 'live' | 'offline'
@@ -782,7 +782,8 @@
       dropdownVisibleLimit: DROPDOWN_BATCH_SIZE,
       cachedFilteredBrands: [],
       selectedBrandId: null,
-      channelFilter: 'all' // 'all' | 'online'
+      channelFilter: 'all', // 'all' | 'online'
+      editingWalletCardId: null
     };
 
     /* =========================================================================
@@ -1787,7 +1788,7 @@
       } else {
         aliasesEl.classList.add('hidden');
       }
-      document.getElementById('selectedBrandMaxDiscount').textContent = formatPercent(bestPct);
+      document.getElementById('selectedBrandMaxDiscount').textContent = bestPct > 0 ? formatPercent(bestPct) : '—';
 
       // Loyalty Club Strip(s): Dark navy, white text, flush-right, NO dot, soft pink-lavender "לפרטים" button
       const clubs = getMatchedClubsForBrand(brand);
@@ -1934,17 +1935,26 @@
     /* =========================================================================
        7. MODALS (CLUB DETAILS & BIRTHDAY PERKS) & TOAST
        ========================================================================= */
-    function openModal({ badge, title, bodyHtml }) {
+    let modalReturnFocus = null;
+    function openModal({ badge, title, bodyHtml, showFooter = true }) {
+      modalReturnFocus = document.activeElement;
       document.getElementById('appModalBadge').textContent = badge;
       document.getElementById('appModalTitle').textContent = title;
       document.getElementById('appModalBody').innerHTML = bodyHtml;
+      document.getElementById('appModalFooter').classList.toggle('hidden', !showFooter);
       document.getElementById('appModalOverlay').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      document.getElementById('appModalCloseX').focus();
     }
 
     function closeModal() {
+      const wasOpen = !document.getElementById('appModalOverlay').classList.contains('hidden');
       document.getElementById('appModalOverlay').classList.add('hidden');
       document.body.style.overflow = '';
+      state.editingWalletCardId = null;
+      if (wasOpen && modalReturnFocus && modalReturnFocus.isConnected) {
+        modalReturnFocus.focus();
+      }
     }
 
     function openClubDetailsModal(clubId) {
@@ -2218,7 +2228,11 @@
       });
     }
 
-    // Boot application
+    // Show the snapshot immediately while live sources load.
+    populateProviderDropdown();
+    renderSyncStatus();
+    renderBirthdayBanner();
+    recomputeAndRenderUI();
     bindEventListeners();
     loadAllSheetData(false);
   </script>
