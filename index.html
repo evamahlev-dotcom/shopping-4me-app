@@ -318,6 +318,42 @@
     @media (prefers-reduced-motion: reduce) {
       .hero-wave-layer, .top-voucher-card, .modal-panel { animation: none; }
     }
+    .wallet-strip-card {
+      position: relative;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(255, 44, 223, 0.05) 0%, rgba(0, 20, 255, 0.05) 100%);
+      border: 1px solid rgba(0, 20, 255, 0.16);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .wallet-strip-card::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--accent-gradient);
+    }
+
+    .wallet-strip-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wallet-strip-copy {
+      margin: 0;
+      color: var(--text-navy);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .modal-panel {
+      animation: modalPop 0.18s ease-out forwards;
+    }
   </style>
 </head>
 <body class="bg-white text-[#13294B] min-h-screen pb-10">
@@ -676,7 +712,7 @@
     <!-- 6 & 7. SELECTED BRAND WORKSPACE (Hidden until a brand is clicked) -->
     <section id="selectedBrandWorkspace" aria-label="פרטי מותג ואפשרויות קנייה" class="hidden space-y-4">
 
-      <!-- Channel Filter Pill Tabs ("כל האפשרויות" | "קנייה אונליין") -->
+      <!-- Channel Filter Pill Tabs -->
       <div class="flex items-center justify-end">
         <div class="inline-flex rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] p-1" role="tablist" aria-label="סינון ערוץ רכישה">
           <button
@@ -700,7 +736,7 @@
         </div>
       </div>
 
-      <!-- Selected Brand Summary Card (NO category label) -->
+      <!-- Selected Brand Summary Card -->
       <div class="clean-card p-4 space-y-3.5">
         <div class="flex items-center justify-between gap-3">
           <div class="space-y-0.5 min-w-0">
@@ -720,26 +756,40 @@
           </div>
         </div>
 
-        <!-- Dark Navy Loyalty Club Strip(s): Flush-right, NO colored dot, single compact line, soft pink-lavender "לפרטים" button -->
-        <div id="loyaltyClubContainer" class="hidden space-y-2">
-          <!-- Populated dynamically when brand belongs to a loyalty club -->
+        <!-- Loyalty Club Row(s) — Shown ONLY for clubs selected in wallet (NO birthday text) -->
+        <div id="loyaltyClubContainer" class="hidden space-y-2.5">
+          <!-- Populated dynamically -->
         </div>
-      </div>
-
-      <!-- Voucher Options Header -->
-      <div class="flex items-center justify-between px-0.5">
-        <h3 class="text-[16px] font-bold text-[#13294B]">
-          אפשרויות הקנייה שלך
-        </h3>
-        <span id="voucherCountMeta" class="text-[11.5px] font-medium text-[#64748B] tabular-nums"></span>
       </div>
 
       <section id="buymeOptionCard" aria-label="תשלום ב-BuyMe" class="hidden buyme-option-card"></section>
 
-      <!-- Voucher Cards List -->
-      <ul id="vouchersList" class="space-y-3">
-        <!-- Populated dynamically sorted descending by discount_pct -->
-      </ul>
+      <!-- RESULTS SECTION 1: AVAILABLE IN MY WALLET -->
+      <section id="walletMatchedSection" aria-label="זמין לי בארנק" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h3 class="text-[16px] font-bold text-[#13294B]">
+            זמין לי בארנק
+          </h3>
+          <span id="walletMatchedCountMeta" class="text-[11.5px] font-medium text-[#64748B] tabular-nums"></span>
+        </div>
+        <div id="walletMatchedStrips" class="space-y-2.5">
+          <!-- Populated dynamically with one strip per matching linked wallet voucher -->
+        </div>
+      </section>
+
+      <!-- RESULTS SECTION 2: AVAILABLE TO BUY AT A DISCOUNT -->
+      <section id="discountVouchersSection" aria-label="אפשר לרכוש בהנחה" class="space-y-3">
+        <div class="flex items-center justify-between px-0.5">
+          <h3 class="text-[16px] font-bold text-[#13294B]">
+            אפשר לרכוש בהנחה
+          </h3>
+          <span id="voucherCountMeta" class="text-[11.5px] font-medium text-[#64748B] tabular-nums"></span>
+        </div>
+
+        <ul id="vouchersList" class="space-y-3">
+          <!-- Populated dynamically sorted descending by discount_pct -->
+        </ul>
+      </section>
 
     </section>
 
@@ -1230,7 +1280,8 @@
         'rami_levy', 'rami_levy_online',
         'tav_plus', 'tav_plus_online',
         'love', 'b_shopping', 'superpharm',
-        'htz_allin', 'htz_gift', 'htz_chef', 'htz_eat', 'htz_online', 'htz_dreamcard'
+        'htz_allin', 'htz_gift', 'htz_chef', 'htz_eat', 'htz_online', 'htz_dreamcard',
+        'gifta', 'gifta_online'
       ];
       const dynamicCols = new Set([...fixedBoolCols, ...voucherIds, ...voucherIds.map(id => `${id}_online`)]);
 
@@ -1822,8 +1873,9 @@
 
     function renderSelectedBrandWorkspace() {
       const workspace = document.getElementById('selectedBrandWorkspace');
-      const brand = state.brands.find(b => b.brand_id === state.selectedBrandId);
+      if (!workspace) return;
 
+      const brand = state.brands.find(b => b.brand_id === state.selectedBrandId);
       if (!brand) {
         workspace.classList.add('hidden');
         return;
@@ -1831,46 +1883,47 @@
 
       workspace.classList.remove('hidden');
 
-      // Channel filter tabs visual state
       const tabAll = document.getElementById('tabChannelAll');
       const tabOnline = document.getElementById('tabChannelOnline');
-      if (state.channelFilter === 'all') {
-        tabAll.className = 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition bg-[#13294B] text-white';
-        tabAll.setAttribute('aria-selected', 'true');
-        tabOnline.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569] hover:text-[#13294B]';
-        tabOnline.setAttribute('aria-selected', 'false');
-      } else {
-        tabOnline.className = 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition bg-[#13294B] text-white';
-        tabOnline.setAttribute('aria-selected', 'true');
-        tabAll.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569] hover:text-[#13294B]';
-        tabAll.setAttribute('aria-selected', 'false');
+      if (tabAll && tabOnline) {
+        const isAll = state.channelFilter === 'all';
+        tabAll.className = isAll
+          ? 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition bg-[#13294B] text-white'
+          : 'px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569] hover:text-[#13294B]';
+        tabAll.setAttribute('aria-selected', String(isAll));
+
+        tabOnline.className = !isAll
+          ? 'px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition bg-[#13294B] text-white'
+          : 'px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569] hover:text-[#13294B]';
+        tabOnline.setAttribute('aria-selected', String(!isAll));
       }
 
-      const vouchers = getApplicableVouchers(brand, {
-        providerFilters: state.providerFilters,
-        onlineOnly: state.channelFilter === 'online'
-      });
-      const buymeVoucher = vouchers.find(voucher => voucher.voucher_id === 'buyme');
+      const onlineOnly = state.channelFilter === 'online';
+      const vouchers = getApplicableVouchers(brand, { providerFilters: state.providerFilters, onlineOnly });
       const discountVouchers = vouchers.filter(voucher => voucher.voucher_id !== 'buyme');
+      const matchedWalletVouchers = getMatchedWalletVouchersForBrand(brand, { onlineOnly });
+      const bestPct = discountVouchers.length > 0 ? discountVouchers[0].discount_pct : 0;
 
-      const bestPct = vouchers.length > 0 ? vouchers[0].discount_pct : 0;
-
-      // Brand header (NO category label)
-      document.getElementById('selectedBrandName').textContent = brand.canonical_name;
+      // Brand Header Summary
+      const brandNameEl = document.getElementById('selectedBrandName');
       const aliasesEl = document.getElementById('selectedBrandAliases');
-      if (brand.aliases) {
-        aliasesEl.textContent = brand.aliases;
-        aliasesEl.classList.remove('hidden');
-      } else {
-        aliasesEl.classList.add('hidden');
-      }
-      document.getElementById('selectedBrandMaxDiscount').textContent = bestPct > 0 ? formatPercent(bestPct) : '—';
+      const maxDiscountEl = document.getElementById('selectedBrandMaxDiscount');
 
-      // Loyalty Club Strip(s): Dark navy, white text, flush-right, NO dot, soft pink-lavender "לפרטים" button
+      if (brandNameEl) brandNameEl.textContent = brand.canonical_name;
+      if (aliasesEl) {
+        aliasesEl.textContent = brand.aliases || '';
+        aliasesEl.classList.toggle('hidden', !brand.aliases);
+      }
+      if (maxDiscountEl) {
+        maxDiscountEl.textContent = bestPct > 0 ? formatPercent(bestPct) : '—';
+      }
+
+      // Loyalty Club Row(s) — ONLY for clubs selected in wallet, NO birthday text
       const clubs = getMatchedClubsForBrand(brand);
       const clubContainer = document.getElementById('loyaltyClubContainer');
-      if (clubs.length > 0) {
-        clubContainer.classList.remove('hidden');
+      if (clubContainer) {
+        if (clubs.length > 0) {
+          clubContainer.classList.remove('hidden');
           clubContainer.innerHTML = clubs.map((club, idx) => `
             <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2 min-w-0">
@@ -1900,14 +1953,13 @@
               </button>
             </div>
           `).join('');
-      } else {
-        clubContainer.classList.add('hidden');
-        clubContainer.innerHTML = '';
+        } else {
+          clubContainer.classList.add('hidden');
+          clubContainer.innerHTML = '';
+        }
       }
 
-      // Voucher Options List
-      document.getElementById('voucherCountMeta').textContent = `${vouchers.length} אפשרויות`;
-      const listEl = document.getElementById('vouchersList');
+      const buymeVoucher = vouchers.find(voucher => voucher.voucher_id === 'buyme');
       const buymeCard = document.getElementById('buymeOptionCard');
       buymeCard.classList.toggle('hidden', !buymeVoucher);
       buymeCard.innerHTML = '';
@@ -1925,10 +1977,52 @@
         `;
       }
 
-      if (vouchers.length === 0) {
-        const emptyReason = state.channelFilter === 'online'
+      // SECTION 1: AVAILABLE IN MY WALLET ("זמין לי בארנק")
+      const walletSection = document.getElementById('walletMatchedSection');
+      const walletCountMeta = document.getElementById('walletMatchedCountMeta');
+      const stripsContainer = document.getElementById('walletMatchedStrips');
+
+      if (walletSection && stripsContainer) {
+        const hasMatches = matchedWalletVouchers.length > 0;
+        walletSection.classList.toggle('hidden', !hasMatches);
+        if (walletCountMeta) {
+          walletCountMeta.textContent = hasMatches
+            ? (matchedWalletVouchers.length === 1 ? 'שובר 1' : `${matchedWalletVouchers.length} שוברים`)
+            : '';
+        }
+        stripsContainer.innerHTML = matchedWalletVouchers.map((item, idx) => `
+          <div class="wallet-strip-card">
+            <div class="wallet-strip-inner">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="url(#walletStripGrad_${idx})" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <defs>
+                  <linearGradient id="walletStripGrad_${idx}" x1="2.5" y1="5.5" x2="21.5" y2="18.5" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FF2CDF" />
+                    <stop offset="100%" stop-color="#0014FF" />
+                  </linearGradient>
+                </defs>
+                <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect>
+                <path d="M2.5 10h19"></path>
+                <path d="M6.5 14.5h3"></path>
+              </svg>
+              <p class="wallet-strip-copy">
+                שובר <strong class="font-bold">${escapeHtml(item.name)}</strong> בשווי <strong class="font-extrabold tabular-nums">${escapeHtml(formatCurrency(item.balance))}</strong>
+              </p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // SECTION 2: AVAILABLE TO BUY AT A DISCOUNT ("אפשר לרכוש בהנחה")
+      const countMetaEl = document.getElementById('voucherCountMeta');
+      if (countMetaEl) countMetaEl.textContent = `${discountVouchers.length} אפשרויות`;
+
+      const listEl = document.getElementById('vouchersList');
+      if (!listEl) return;
+
+      if (discountVouchers.length === 0) {
+        const emptyReason = onlineOnly
           ? 'לא נמצאו שוברים מאושרים לקנייה אונליין עבור מותג זה בסינון הנוכחי.'
-          : 'לא נמצאו שוברים תואמים עבור מותג זה בסינון הספק הנוכחי.';
+          : 'לא נמצאו שוברים לרכישה בהנחה עבור מותג זה בסינון הספק הנוכחי.';
 
         listEl.innerHTML = `
           <li class="clean-card p-5 text-center space-y-3">
@@ -1954,7 +2048,6 @@
         const displayVoucherName = formatVoucherDisplayName(voucher);
         const providerClean = voucher.provider && voucher.provider !== displayVoucherName ? ` — ${voucher.provider}` : '';
 
-        // Combine voucher notes & brand manual_notes cleanly without duplicates
         const noteParts = [];
         if (voucher.notes) noteParts.push(voucher.notes.trim());
         if (brand.manual_notes) {
@@ -1967,7 +2060,6 @@
 
         return `
           <li class="${cardClasses}">
-            <!-- Top Row: Title — Provider on right, Big Discount % on left -->
             <div class="flex items-start justify-between gap-3">
               <div class="space-y-1.5 min-w-0">
                 ${
@@ -1992,7 +2084,6 @@
               </div>
             </div>
 
-            <!-- Middle & Bottom: ONLY שווי, עלות and clean free-text notes -->
             <div class="pt-2.5 border-t border-[#E2E8F0] space-y-1.5">
               <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#334155] tabular-nums">
                 <span>שווי <strong class="font-bold text-[#13294B]">${escapeHtml(formatCurrency(voucher.face_value_nis))}</strong></span>
@@ -2426,6 +2517,39 @@
         return cleanA === cleanB;
       }
       return cleanA.toLowerCase() === cleanB.toLowerCase();
+    }
+
+    function getMatchedWalletVouchersForBrand(brand, { onlineOnly = false } = {}) {
+      if (!brand || !state.walletCards.length) return [];
+
+      const aggregated = new Map();
+
+      state.walletCards.forEach(card => {
+        // Strictly ignore manual / unlinked cards
+        if (!card.isLinked || !card.voucherId) return;
+        const bal = Math.max(0, Number(card.balance) || 0);
+        if (bal <= 0) return;
+
+        if (!brand[card.voucherId]) return;
+
+        const voucherObj = state.vouchers.find(v => v.voucher_id === card.voucherId);
+        if (onlineOnly && !isVoucherOnlineForBrand(brand, voucherObj || { voucher_id: card.voucherId })) {
+          return;
+        }
+
+        const displayName = card.name || (voucherObj ? formatVoucherDisplayName(voucherObj) : card.voucherId);
+        if (aggregated.has(card.voucherId)) {
+          aggregated.get(card.voucherId).balance += bal;
+        } else {
+          aggregated.set(card.voucherId, {
+            voucherId: card.voucherId,
+            name: displayName,
+            balance: bal
+          });
+        }
+      });
+
+      return [...aggregated.values()];
     }
 
     function bindEventListeners() {
