@@ -12,13 +12,15 @@
   <meta name="apple-mobile-web-app-title" content="בוחרים חכם. קונים חכם." />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="REPLACE_WITH_YOUR_UMAMI_WEBSITE_ID"></script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* =========================================================================
-       DESIGN SYSTEM TOKENS & ANIMATED GRADIENT BORDER
+       DESIGN SYSTEM TOKENS & SMOOTH NON-INTRUSIVE ANIMATIONS
        ========================================================================= */
     @property --border-angle {
       syntax: '<angle>';
@@ -41,9 +43,14 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    @keyframes diagonalWaveLtr {
-      from { transform: translateX(-140%) skewX(-24deg); }
-      to { transform: translateX(240%) skewX(-24deg); }
+    /* Subtle diagonal highlight sheen sweeping Left to Right on the Brand Gradient */
+    @keyframes diagonalSheenLtr {
+      0% {
+        transform: translateX(-140%) skewX(-22deg);
+      }
+      100% {
+        transform: translateX(240%) skewX(-22deg);
+      }
     }
 
     :root {
@@ -59,7 +66,6 @@
       --grad-magenta: #FF2CDF;
       --grad-blue: #0014FF;
       --accent-gradient: linear-gradient(135deg, #FF2CDF 0%, #0014FF 100%);
-      --club-btn-gradient: linear-gradient(135deg, #FF94EC 0%, #D99BFF 55%, #9FB4FF 100%);
       --club-chip-gradient: linear-gradient(135deg, #FF94EC 0%, #D99BFF 52%, #9FB4FF 100%);
     }
 
@@ -82,32 +88,40 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Full-bleed Top Hero Banner — Taller Brand Gradient + Subtle Diagonal Sheen */
     .hero-banner {
       position: relative;
       width: 100%;
       overflow: hidden;
-      background: linear-gradient(125deg, #FF2CDF 0%, #8A1FFF 48%, #0014FF 100%);
+      background: linear-gradient(135deg, #FF2CDF 0%, #0014FF 100%);
       color: #FFFFFF;
-      padding: 18px 16px 20px;
+      padding: 44px 16px 48px;
     }
 
     .hero-wave-layer {
       position: absolute;
-      top: -35%;
-      bottom: -35%;
+      top: -30%;
+      bottom: -30%;
       left: 0;
-      width: 60%;
+      right: auto;
+      width: 48%;
       pointer-events: none;
       will-change: transform;
-      opacity: 0.42;
-      mix-blend-mode: multiply;
-      background: linear-gradient(90deg, rgba(19, 10, 48, 0), rgba(28, 12, 68, 0.52) 28%, rgba(19, 10, 48, 0.96) 50%, rgba(28, 12, 68, 0.52) 72%, rgba(19, 10, 48, 0));
-      filter: blur(14px);
-      animation: diagonalWaveLtr 4.2s linear infinite;
+      opacity: 0.16;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.75) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      filter: blur(8px);
+      animation: diagonalSheenLtr 4.6s linear infinite;
     }
 
+    /* Compact Shopping 4 me Logo Lockup */
     .hero-logo-lockup {
       display: inline-flex;
+      flex-direction: row;
       direction: ltr;
       align-items: center;
       justify-content: center;
@@ -132,16 +146,20 @@
 
     .hero-logo-title {
       font-family: 'Pacifico', cursive;
+      font-weight: 400;
       font-size: 19px;
       line-height: 1.15;
       word-spacing: -2px;
+      color: #FFFFFF;
       margin-bottom: 4px;
       white-space: nowrap;
       text-align: center;
       text-shadow: 0 2px 8px rgba(19, 41, 75, 0.2);
+      display: block;
     }
 
     .hero-logo-subtitle {
+      font-family: 'Rubik', system-ui, sans-serif;
       font-size: 10.5px;
       font-weight: 500;
       line-height: 1.15;
@@ -149,6 +167,7 @@
       color: rgba(255, 255, 255, 0.92);
       white-space: nowrap;
       text-align: center;
+      display: block;
     }
 
     /* Clean white card surface */
@@ -159,7 +178,7 @@
       box-shadow: 0 2px 12px -4px rgba(19, 41, 75, 0.06);
     }
 
-    /* Thin 3px gradient accent bar on top of Birthday Benefit card */
+    /* Thin 3px gradient accent bar on top of Birthday Benefit card & Modal */
     .birthday-accent-bar {
       height: 3px;
       width: 100%;
@@ -186,7 +205,7 @@
       }
     }
 
-    /* Soft pink-lavender gradient ONLY for "לפרטים" inside dark navy loyalty strip */
+    /* Full brand gradient "לפרטים" button */
     .club-details-btn {
       background-image: var(--accent-gradient);
       color: #FFFFFF;
@@ -239,7 +258,6 @@
       color: var(--text-muted);
     }
 
-    /* Smooth scrollable dropdown container */
     .brands-dropdown-scroll {
       max-height: 260px;
       overflow-y: auto;
@@ -269,13 +287,7 @@
       display: none;
     }
 
-    .modal-panel {
-      animation: modalPop 0.18s ease-out forwards;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hero-wave-layer, .top-voucher-card, .modal-panel { animation: none; }
-    }
+    /* Wallet-linked matched voucher highlight strip */
     .wallet-strip-card {
       position: relative;
       padding: 12px 14px;
@@ -312,24 +324,50 @@
     .modal-panel {
       animation: modalPop 0.18s ease-out forwards;
     }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-wave-layer, .top-voucher-card, .modal-panel { animation: none; }
+    }
   </style>
 </head>
-<body class="bg-white text-[#13294B] min-h-screen pb-10">
+<body class="bg-white text-[#13294B] min-h-screen pb-8">
 
+  <!-- 1. FULL-BLEED TOP HERO BANNER -->
   <header class="hero-banner" aria-label="כותרת האתר">
     <div class="hero-wave-layer" aria-hidden="true"></div>
+
     <div class="max-w-[480px] mx-auto relative z-10 text-center">
+      <!-- Compact Shopping 4 me Logo Lockup -->
       <div class="hero-logo-lockup" aria-label="Shopping 4 me — כל ההטבות במקום אחד">
         <svg class="hero-logo-bags" viewBox="0 0 38 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M11.5 14V9.5C11.5 6.2 14.2 3.8 17.5 3.8C20.8 3.8 23.5 6.2 23.5 9.5V12.5" stroke="rgba(255,255,255,0.72)" stroke-width="2.4" stroke-linecap="round" />
-          <path d="M27.5 11.5L10.5 14.2C8.3 14.55 6.8 16.4 6.8 18.6V40.2C6.8 42.4 8.6 43.9 10.8 43.4L24.5 40.3" stroke="rgba(255,255,255,0.72)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M32.5 14.5L16.2 17.4C14.1 17.78 12.6 19.6 12.6 21.8V42.8C12.6 45 14.4 46.5 16.6 46L31.5 42.6" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path
+            d="M11.5 14V9.5C11.5 6.2 14.2 3.8 17.5 3.8C20.8 3.8 23.5 6.2 23.5 9.5V12.5"
+            stroke="rgba(255, 255, 255, 0.72)"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M27.5 11.5L10.5 14.2C8.3 14.55 6.8 16.4 6.8 18.6V40.2C6.8 42.4 8.6 43.9 10.8 43.4L24.5 40.3"
+            stroke="rgba(255, 255, 255, 0.72)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M32.5 14.5L16.2 17.4C14.1 17.78 12.6 19.6 12.6 21.8V42.8C12.6 45 14.4 46.5 16.6 46L31.5 42.6"
+            stroke="#FFFFFF"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
+
         <div class="hero-logo-text-stack">
           <span class="hero-logo-title" dir="ltr">Shopping 4 me</span>
           <span class="hero-logo-subtitle" dir="rtl">כל ההטבות במקום אחד</span>
         </div>
       </div>
+
+      <!-- Main Banner Headline -->
       <h1 class="mt-2 text-[22px] sm:text-[24px] font-extrabold tracking-tight text-white leading-tight">
         בוחרים חכם. קונים חכם.
       </h1>
@@ -339,11 +377,11 @@
   <!-- MAIN MOBILE-FIRST CONTAINER (max-width: 480px centered on desktop) -->
   <main class="max-w-[480px] mx-auto px-4 pt-4 space-y-4">
 
-    <!-- 2. GOOGLE SHEETS SYNC STATUS CARD -->
-    <section aria-label="סטטוס חיבור לנתונים" class="clean-card px-3.5 py-2 flex items-center justify-between gap-2">
+    <!-- 2. COMPACT SYNC BAR -->
+    <section aria-label="תאריך עדכון אחרון" class="clean-card px-3.5 py-2 flex items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-right min-w-0">
-        <span id="syncStatusTitle" class="text-[11.5px] font-semibold text-[#64748B]" role="status">
-          טוען נתונים מ-Google Sheets...
+        <span id="syncStatusTitle" class="text-[11.5px] font-semibold text-[#64748B]">
+          תאריך עדכון אחרון:
         </span>
         <span id="syncTimestamp" class="text-[11.5px] font-semibold text-[#13294B] tabular-nums" dir="ltr">
           —
@@ -355,13 +393,14 @@
         type="button"
         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white text-[#13294B] text-[11.5px] font-semibold cursor-pointer transition active:scale-95 shrink-0"
       >
-        <svg id="refreshIcon" class="w-3.5 h-3.5 text-[#13294B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <svg id="refreshIcon" class="w-3 h-3 text-[#13294B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
         <span>רענון</span>
       </button>
     </section>
 
+    <!-- 3. MONTHLY BIRTHDAY BENEFIT BANNER (Shown ONLY when birthMonth === currentMonth AND selected clubs > 0) -->
     <section
       id="birthdayBannerCard"
       aria-label="הטבות יום הולדת במועדונים"
@@ -371,46 +410,48 @@
     >
       <div class="birthday-accent-bar"></div>
       <div class="px-4 py-3 flex items-center justify-between gap-3">
-        <div class="space-y-0.5 min-w-0">
-          <div id="birthdayBannerTitle" class="text-[13.5px] font-bold text-[#13294B] leading-snug">
-            הטבות יום הולדת במועדונים שלך
+        <div class="space-y-1 min-w-0">
+          <div id="birthdayBannerTitle" class="text-[14px] font-extrabold text-[#13294B] leading-snug">
+            🎉 החודש חוגגים יום הולדת!
           </div>
-          <p id="birthdayBannerSubtitle" class="text-[12px] text-[#475569] truncate"></p>
+          <p id="birthdayBannerSubtitle" class="text-[12px] text-[#475569] leading-relaxed">
+            הטבות: —
+          </p>
         </div>
+
         <span class="text-[12px] font-semibold text-[#13294B] underline underline-offset-2 shrink-0 group-hover:opacity-75">
           לפרטים
         </span>
       </div>
     </section>
 
-    <!-- 3. STATS & VOUCHER PROVIDER FILTER ROW -->
+    <!-- 4. STATS & COMPACT PROVIDER FILTER ROW -->
     <section aria-label="נתוני מאגר וסינון ספקים" class="clean-card px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <!-- Dynamic Brand & Voucher Counters ONLY (no 30% max discount stat) -->
       <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <div class="text-right">
+        <div class="text-right shrink-0">
           <div id="statBrandsCount" class="text-xl font-extrabold text-[#13294B] leading-none tabular-nums">
             —
           </div>
-          <div class="text-[11px] font-medium text-[#475569] mt-1">
+          <div class="text-[11px] font-medium text-[#475569] mt-1 whitespace-nowrap">
             מותגים לחיפוש
           </div>
         </div>
 
-        <div class="h-7 w-[1px] bg-[#E2E8F0]" aria-hidden="true"></div>
+        <div class="h-7 w-[1px] bg-[#E2E8F0] shrink-0" aria-hidden="true"></div>
 
-        <div class="text-right">
+        <div class="text-right shrink-0">
           <div id="statVouchersCount" class="text-xl font-extrabold text-[#13294B] leading-none tabular-nums">
             —
           </div>
-          <div class="text-[11px] font-medium text-[#475569] mt-1">
+          <div class="text-[11px] font-medium text-[#475569] mt-1 whitespace-nowrap">
             סוגי שוברים
           </div>
         </div>
       </div>
 
-      <!-- Dynamic Provider Checkbox Dropdown -->
+      <!-- Compact Provider Filter Dropdown -->
       <div class="flex flex-col items-end gap-1 shrink-0 w-[108px] sm:w-[130px]">
-        <span id="providerFilterLabel" class="text-[11px] font-semibold text-[#64748B]">
+        <span id="providerFilterLabel" class="text-[11px] font-semibold text-[#64748B] whitespace-nowrap">
           ספקי שוברים
         </span>
         <details id="providerFilterDropdown" class="relative w-full">
@@ -435,29 +476,35 @@
       </div>
     </section>
 
+    <!-- 5. MY WALLET ("הארנק שלי") ACCORDION -->
     <section id="walletSection" aria-label="הארנק שלי" class="clean-card overflow-hidden">
       <button
         id="walletToggleBtn"
         type="button"
         aria-expanded="false"
         aria-controls="walletAccordionBody"
-        class="w-full min-h-[52px] px-4 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[#F8FAFC]/70 transition cursor-pointer text-right"
+        class="w-full min-h-[64px] px-4 py-3.5 flex items-center justify-between gap-2.5 hover:bg-[#F8FAFC]/70 transition cursor-pointer text-right"
       >
-        <div class="flex items-center gap-2 min-w-0">
-          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="url(#walletGradMain)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <defs>
-              <linearGradient id="walletGradMain" x1="2.5" y1="5.5" x2="21.5" y2="18.5" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FF2CDF" />
-                <stop offset="100%" stop-color="#0014FF" />
-              </linearGradient>
-            </defs>
-            <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect>
-            <path d="M2.5 10h19"></path>
-            <path d="M6.5 14.5h3"></path>
-          </svg>
-          <span class="text-[14px] font-bold text-[#13294B] truncate">
-            הארנק שלי
-          </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="url(#walletGradMain)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <defs>
+                <linearGradient id="walletGradMain" x1="2.5" y1="5.5" x2="21.5" y2="18.5" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FF2CDF" />
+                  <stop offset="100%" stop-color="#0014FF" />
+                </linearGradient>
+              </defs>
+              <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect>
+              <path d="M2.5 10h19"></path>
+              <path d="M6.5 14.5h3"></path>
+            </svg>
+            <span class="text-[17px] font-bold text-[#13294B] leading-tight truncate">
+              הארנק שלי
+            </span>
+          </div>
+          <p id="walletSubtitleText" class="text-[12px] font-normal text-[#475569] leading-snug mt-0.5">
+            אפשר להוסיף שוברים ומועדונים להצגה
+          </p>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
@@ -591,12 +638,21 @@
       </div>
     </section>
 
-    <!-- 5. BRAND SEARCH & SCROLLABLE "כל המותגים" DROPDOWN ("איפה קונים?") -->
+    <!-- 6. BRAND SEARCH ("איפה קונים?") -->
     <section aria-label="חיפוש ובחירת מותג" class="clean-card p-4 space-y-3">
-      <!-- Header Row: "איפה קונים?" on right, small gray underlined "ניקוי" on left -->
       <div class="flex items-center justify-between">
-        <label for="brandSearchInput" class="text-[17px] font-bold text-[#13294B]">
-          איפה קונים?
+        <label for="brandSearchInput" class="inline-flex items-center gap-2 text-[17px] font-bold text-[#13294B]">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="url(#shoppingBagGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <defs>
+              <linearGradient id="shoppingBagGrad" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF2CDF" />
+                <stop offset="100%" stop-color="#0014FF" />
+              </linearGradient>
+            </defs>
+            <path d="M6 7h12l1 13H5L6 7z"></path>
+            <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+          </svg>
+          <span>איפה קונים?</span>
         </label>
         <button
           id="resetAllBtn"
@@ -635,7 +691,7 @@
         </button>
       </div>
 
-      <!-- Scrollable "כל המותגים" Dropdown Wrapper -->
+      <!-- Scrollable "כל המותגים" Dropdown -->
       <div id="brandsDropdownWrapper" class="relative">
         <button
           id="allBrandsToggleBtn"
@@ -650,7 +706,6 @@
           </svg>
         </button>
 
-        <!-- Clean Flat Scrollable Brand List (NO glowing borders, NO category labels) -->
         <div
           id="brandsDropdownPanel"
           class="hidden mt-2 rounded-xl border border-[#DCE3EE] bg-white shadow-sm overflow-hidden"
@@ -661,13 +716,13 @@
           </div>
 
           <div id="brandsDropdownList" class="brands-dropdown-scroll divide-y divide-[#E2E8F0]">
-            <!-- Populated dynamically with incremental scroll loading for 840+ brands -->
+            <!-- Populated dynamically -->
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6 & 7. SELECTED BRAND WORKSPACE (Hidden until a brand is clicked) -->
+    <!-- 7. SELECTED BRAND WORKSPACE -->
     <section id="selectedBrandWorkspace" aria-label="פרטי מותג ואפשרויות קנייה" class="hidden space-y-4">
 
       <!-- Channel Filter Pill Tabs -->
@@ -749,17 +804,49 @@
 
     </section>
 
+    <!-- 8. FOOTER CREDIT & CONTACT TRIGGER -->
+    <footer class="pt-3 pb-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[11.5px] text-[#64748B]">
+      <button
+        id="footerContactBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 py-0.5 text-[#13294B] hover:opacity-80 font-semibold cursor-pointer transition active:scale-95"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="url(#contactMailGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <defs>
+            <linearGradient id="contactMailGrad" x1="3" y1="5" x2="21" y2="19" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF2CDF" />
+              <stop offset="100%" stop-color="#0014FF" />
+            </linearGradient>
+          </defs>
+          <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+          <path d="M3.5 7l8.5 6 8.5-6"></path>
+        </svg>
+        <span>צור קשר</span>
+      </button>
+
+      <span class="text-[#CBD5E1]" aria-hidden="true">•</span>
+
+      <button
+        id="footerCreditBtn"
+        type="button"
+        dir="ltr"
+        class="hover:text-[#13294B] transition cursor-pointer"
+      >
+        Created by <strong class="font-semibold">Eva Machlev</strong>
+      </button>
+    </footer>
+
     <!-- Non-blocking Toast Feedback -->
     <div
       id="statusToast"
       role="status"
       aria-live="polite"
-      class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#13294B] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg whitespace-nowrap"
+      class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-[#13294B] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg whitespace-nowrap"
     ></div>
 
   </main>
 
-  <!-- ACCESSIBLE MODAL OVERLAY (Shared for Loyalty Club Details & Birthday Perks) -->
+  <!-- 9. SHARED ACCESSIBLE MODAL OVERLAY -->
   <div
     id="appModalOverlay"
     class="hidden fixed inset-0 z-50 bg-[#13294B]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
@@ -769,7 +856,7 @@
   >
     <div class="modal-panel clean-card w-full max-w-[420px] max-h-[85vh] flex flex-col overflow-hidden">
       <div class="birthday-accent-bar shrink-0"></div>
-      <div class="px-5 pt-4 pb-3 flex items-start justify-between gap-3 border-b border-[#E2E8F0] shrink-0">
+      <div id="appModalHeader" class="px-5 pt-4 pb-3 flex items-start justify-between gap-3 border-b border-[#E2E8F0] shrink-0">
         <div class="space-y-1 min-w-0">
           <span id="appModalBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
             פירוט
@@ -828,6 +915,7 @@
     const DROPDOWN_BATCH_SIZE = 60;
     const WALLET_STORAGE_KEY = 'vouchers_db_my_wallet_v3';
     const USER_PROFILE_STORAGE_KEY = 'vouchers_db_user_profile_v1';
+    const PROVIDER_FILTERS_STORAGE_KEY = 'vouchers_db_provider_filters_v1';
     const CUSTOM_VOUCHER_VALUE = '__custom__';
     const WALLET_DROPDOWN_VOUCHERS = [
       { voucherId: 'buyme', name: 'BuyMe' },
@@ -946,6 +1034,143 @@
     /* =========================================================================
        2. APPLICATION STATE
        ========================================================================= */
+    function trackEvent(eventName, props = {}) {
+      try {
+        if (window.umami && typeof window.umami.track === 'function') {
+          Promise.resolve(window.umami.track(eventName, props)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function loadProviderFilters() {
+      try {
+        const raw = localStorage.getItem(PROVIDER_FILTERS_STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(item => typeof item === 'string');
+          }
+        }
+      } catch (err) {
+        console.warn('Unable to read provider filters from localStorage:', err);
+      }
+      return null;
+    }
+
+    function saveProviderFilters(filters) {
+      try {
+        if (filters === null) {
+          localStorage.removeItem(PROVIDER_FILTERS_STORAGE_KEY);
+        } else {
+          localStorage.setItem(PROVIDER_FILTERS_STORAGE_KEY, JSON.stringify(filters));
+        }
+      } catch (err) {
+        console.warn('Unable to save provider filters to localStorage:', err);
+      }
+    }
+
+    function openContactModal() {
+      const contactEmail = 'evamahlev@gmail.com';
+      const linkedinUrl = 'https://www.linkedin.com/in/eva-mach-lev?utm_source=share_via&utm_content=profile&utm_medium=member_android';
+
+      openModal({
+        badge: '',
+        title: 'אפשר ליצור איתי קשר 😊',
+        showFooter: false,
+        showHeaderBorder: false,
+        plainCloseBtn: true,
+        bodyHtml: `
+          <div class="space-y-5 pt-1 pb-2">
+            <div class="space-y-2 text-[13.5px] text-[#334155] leading-relaxed">
+              <p class="font-semibold text-[#13294B]">נעים מאוד אני אווה</p>
+              <p>
+                את האתר הזה בניתי במטרה לעשות לי סדר בכל ההטבות, ההנחות, השוברים והמועדונים שיש לי. אולי הוא יכול לעזור גם לך!
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-start gap-3.5 pt-1">
+              <a
+                id="contactLinkedinBtn"
+                href="${escapeHtml(linkedinUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="פרופיל LinkedIn"
+                title="LinkedIn"
+                class="text-[#0A66C2] inline-flex items-center justify-center p-1 hover:opacity-80 transition active:scale-95 shrink-0 no-underline"
+              >
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
+                </svg>
+              </a>
+
+              <a
+                id="contactSendEmailBtn"
+                href="mailto:${escapeHtml(contactEmail)}?subject=${encodeURIComponent('פנייה מאתר בוחרים חכם. קונים חכם.')}"
+                class="inline-flex items-center gap-1.5 py-1 text-[#13294B] text-[13.5px] font-bold hover:opacity-80 active:scale-95 transition no-underline"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+                  <path d="M3.5 7l8.5 6 8.5-6"></path>
+                </svg>
+                <span>שליחת מייל</span>
+              </a>
+
+              <button
+                id="contactCopyEmailIconBtn"
+                type="button"
+                aria-label="העתקת כתובת המייל"
+                title="העתקת כתובת המייל"
+                class="inline-flex items-center justify-center p-1 text-[#475569] hover:text-[#13294B] cursor-pointer transition active:scale-95"
+              >
+                <svg id="contactCopyIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <svg id="contactCopiedCheckIcon" class="hidden w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 13l4 4L19 7"></path>
+                </svg>
+              </button>
+            </div>
+
+            <p class="pt-4 border-t border-[#E2E8F0] text-[12px] text-[#475569] leading-relaxed">
+              האתר פותח ככלי עזר אישי ולא מסחרי. הנתונים מתעדכנים מעת לעת ואינם מסונכרנים בזמן אמת מול החנויות.
+            </p>
+          </div>
+        `
+      });
+
+      trackEvent('contact_opened');
+    }
+
+    async function copyTextToClipboard(text, onSuccess) {
+      try {
+        await navigator.clipboard.writeText(text);
+        if (onSuccess) onSuccess();
+        return;
+      } catch (_) {}
+
+      const previousFocus = document.activeElement;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        if (document.execCommand('copy')) {
+          if (onSuccess) onSuccess();
+        } else {
+          showToast('לא ניתן להעתיק כרגע');
+        }
+      } catch (_) {
+        showToast('לא ניתן להעתיק כרגע');
+      } finally {
+        textarea.remove();
+        if (previousFocus) previousFocus.focus();
+      }
+    }
+
     const initialWalletCards = loadWalletCards();
     const state = {
       vouchers: [...FALLBACK_VOUCHERS, { ...BUYME_VOUCHER }],
@@ -955,7 +1180,7 @@
       buymeStatus: 'loading',
       dataSource: 'loading', // 'loading' | 'live' | 'offline'
       lastSyncAt: null,
-      providerFilters: null, // null = all providers; [] = none
+      providerFilters: loadProviderFilters(),
       searchQuery: '',
       isDropdownOpen: false,
       dropdownVisibleLimit: DROPDOWN_BATCH_SIZE,
@@ -1586,8 +1811,11 @@
           .filter(Boolean)
       )];
 
-      if (state.providerFilters !== null) {
-        state.providerFilters = state.providerFilters.filter(p => uniqueProviders.includes(p));
+      // Only the live sheet can establish that a saved provider was removed.
+      if (state.providerFilters !== null && state.dataSource === 'live') {
+        const filtered = [...new Set(state.providerFilters)].filter(p => uniqueProviders.includes(p));
+        state.providerFilters = filtered.length === uniqueProviders.length ? null : filtered;
+        saveProviderFilters(state.providerFilters);
       }
 
       options.innerHTML = `<legend class="sr-only">סינון לפי ספקי שוברים</legend>
@@ -1629,20 +1857,9 @@
     function renderSyncStatus() {
       const statusTitle = document.getElementById('syncStatusTitle');
       const timestampEl = document.getElementById('syncTimestamp');
+      if (!statusTitle || !timestampEl) return;
 
-      if (state.dataSource === 'live') {
-        statusTitle.textContent = 'הנתונים נטענו מ-Google Sheets';
-      } else if (state.dataSource === 'offline') {
-        statusTitle.textContent = 'מצב נתונים שמור (אופליין)';
-      }
-      if (state.buymeStatus === 'unavailable') {
-        statusTitle.textContent += ' — נתוני BuyMe לא זמינים';
-      } else if (state.buymeStatus === 'cached') {
-        statusTitle.textContent += ' — נתוני BuyMe מהטעינה הקודמת';
-      } else if (state.dataSource === 'offline' && state.buymeStatus === 'live') {
-        statusTitle.textContent += ' — נתוני BuyMe מעודכנים';
-      }
-
+      statusTitle.textContent = 'תאריך עדכון אחרון:';
       timestampEl.textContent = formatTimestamp(state.lastSyncAt);
     }
 
@@ -2046,15 +2263,43 @@
        7. MODALS (CLUB DETAILS & BIRTHDAY PERKS) & TOAST
        ========================================================================= */
     let modalReturnFocus = null;
-    function openModal({ badge, title, bodyHtml, showFooter = true }) {
+    function openModal({ badge, title, bodyHtml, showFooter = true, showHeaderBorder = true, plainCloseBtn = false }) {
       modalReturnFocus = document.activeElement;
-      document.getElementById('appModalBadge').textContent = badge;
-      document.getElementById('appModalTitle').textContent = title;
-      document.getElementById('appModalBody').innerHTML = bodyHtml;
-      document.getElementById('appModalFooter').classList.toggle('hidden', !showFooter);
-      document.getElementById('appModalOverlay').classList.remove('hidden');
+      const headerEl = document.getElementById('appModalHeader');
+      const badgeEl = document.getElementById('appModalBadge');
+      const titleEl = document.getElementById('appModalTitle');
+      const bodyEl = document.getElementById('appModalBody');
+      const footerEl = document.getElementById('appModalFooter');
+      const closeXEl = document.getElementById('appModalCloseX');
+      const overlayEl = document.getElementById('appModalOverlay');
+
+      if (!badgeEl || !titleEl || !bodyEl || !footerEl || !overlayEl) return;
+
+      if (headerEl) {
+        headerEl.className = showHeaderBorder
+          ? 'px-5 pt-4 pb-3 flex items-start justify-between gap-3 border-b border-[#E2E8F0] shrink-0'
+          : 'px-5 pt-5 pb-1 flex items-start justify-between gap-3 shrink-0';
+      }
+
+      if (closeXEl) {
+        closeXEl.className = plainCloseBtn
+          ? 'w-8 h-8 text-[#475569] hover:text-[#13294B] text-[16px] font-semibold flex items-center justify-center cursor-pointer shrink-0 transition'
+          : 'w-9 h-9 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-slate-100 text-[#13294B] font-bold flex items-center justify-center cursor-pointer shrink-0';
+      }
+
+      if (badge) {
+        badgeEl.textContent = badge;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.textContent = '';
+        badgeEl.classList.add('hidden');
+      }
+      titleEl.textContent = title;
+      bodyEl.innerHTML = bodyHtml;
+      footerEl.classList.toggle('hidden', !showFooter);
+      overlayEl.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      document.getElementById('appModalCloseX').focus();
+      if (closeXEl) closeXEl.focus();
     }
 
     function closeModal() {
@@ -2155,12 +2400,17 @@
     function resetToInitialEmptyState() {
       state.searchQuery = '';
       state.providerFilters = null;
+      saveProviderFilters(null);
       state.isDropdownOpen = false;
       state.selectedBrandId = null;
       state.channelFilter = 'all';
 
-      document.getElementById('brandSearchInput').value = '';
-      document.getElementById('providerFilterDropdown').open = false;
+      const searchInput = document.getElementById('brandSearchInput');
+      if (searchInput) searchInput.value = '';
+
+      const providerDropdown = document.getElementById('providerFilterDropdown');
+      if (providerDropdown) providerDropdown.open = false;
+
       renderProviderSelection();
       recomputeAndRenderUI(true);
       showToast('הבחירות נוקו');
@@ -2169,6 +2419,7 @@
     function renderWallet() {
       const toggleBtn = document.getElementById('walletToggleBtn');
       const countBadge = document.getElementById('walletCountBadge');
+      const subtitleEl = document.getElementById('walletSubtitleText');
       const bodyEl = document.getElementById('walletAccordionBody');
       const listEl = document.getElementById('walletCardsList');
       const chevron = document.getElementById('walletChevron');
@@ -2185,11 +2436,16 @@
         ? `${cardsCount} כרטיסים • ${clubsCount} מועדונים`
         : `(${cardsCount})`;
 
+      if (subtitleEl) {
+        subtitleEl.textContent = (cardsCount > 0 || clubsCount > 0)
+          ? 'כל השוברים והמועדונים שלי'
+          : 'אפשר להוסיף שוברים ומועדונים להצגה';
+      }
+
       toggleBtn.setAttribute('aria-expanded', String(state.isWalletOpen));
       bodyEl.classList.toggle('hidden', !state.isWalletOpen);
       chevron.style.transform = state.isWalletOpen ? 'rotate(180deg)' : 'rotate(0deg)';
 
-      // Keep both inner tabs strictly on one line with identical font weight to prevent layout shift
       const isVouchersTab = state.walletActiveTab === 'vouchers';
       if (tabVouchersBtn && tabClubsBtn && tabVouchersPanel && tabClubsPanel) {
         tabVouchersBtn.className = isVouchersTab
@@ -2503,20 +2759,55 @@
     }
 
     function bindEventListeners() {
-      document.getElementById('walletToggleBtn').addEventListener('click', () => {
-        state.isWalletOpen = !state.isWalletOpen;
-        renderWallet();
-      });
-      document.getElementById('walletAccordionAddBtn').addEventListener('click', () => openWalletCardModal());
-      document.getElementById('walletCardsList').addEventListener('click', event => {
-        const button = event.target.closest('button[data-wallet-card-id]');
-        if (button) openWalletCardModal(Number(button.dataset.walletCardId));
-      });
+      const refreshBtn = document.getElementById('refreshDataBtn');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => loadAllSheetData(true));
+      }
+
+      const providerOptions = document.getElementById('providerFilterOptions');
+      if (providerOptions) {
+        providerOptions.addEventListener('change', (e) => {
+          if (!e.target.matches('input[type="checkbox"]')) return;
+          if (e.target.hasAttribute('data-provider-all')) {
+            state.providerFilters = e.target.checked ? null : [];
+          } else {
+            const inputs = [...document.querySelectorAll('#providerFilterOptions input[data-provider]')];
+            const selected = inputs.filter(input => input.checked).map(input => input.value);
+            state.providerFilters = selected.length === inputs.length ? null : selected;
+          }
+          saveProviderFilters(state.providerFilters);
+          renderProviderSelection();
+          recomputeAndRenderUI(true);
+        });
+      }
+
+      const bdayCard = document.getElementById('birthdayBannerCard');
+      if (bdayCard) {
+        bdayCard.addEventListener('click', openBirthdayPerksModal);
+        bdayCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openBirthdayPerksModal();
+          }
+        });
+      }
+
+      // Wallet accordion & inner tabs
+      const walletToggleBtn = document.getElementById('walletToggleBtn');
+      if (walletToggleBtn) {
+        walletToggleBtn.addEventListener('click', () => {
+          state.isWalletOpen = !state.isWalletOpen;
+          renderWallet();
+          trackEvent('wallet_toggled', { open: state.isWalletOpen });
+        });
+      }
+
       const walletTabVouchersBtn = document.getElementById('walletTabVouchersBtn');
       if (walletTabVouchersBtn) {
         walletTabVouchersBtn.addEventListener('click', () => {
           state.walletActiveTab = 'vouchers';
           renderWallet();
+          trackEvent('wallet_tab_switched', { tab: 'vouchers' });
         });
       }
 
@@ -2525,6 +2816,21 @@
         walletTabClubsBtn.addEventListener('click', () => {
           state.walletActiveTab = 'clubs';
           renderWallet();
+          trackEvent('wallet_tab_switched', { tab: 'clubs' });
+        });
+      }
+
+      const walletAccordionAddBtn = document.getElementById('walletAccordionAddBtn');
+      if (walletAccordionAddBtn) {
+        walletAccordionAddBtn.addEventListener('click', () => openWalletCardModal(null));
+      }
+
+      const walletCardsList = document.getElementById('walletCardsList');
+      if (walletCardsList) {
+        walletCardsList.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-wallet-card-id]');
+          if (!btn) return;
+          openWalletCardModal(Number(btn.getAttribute('data-wallet-card-id')));
         });
       }
 
@@ -2559,6 +2865,7 @@
           renderWallet();
           renderBirthdayBanner();
           renderSelectedBrandWorkspace();
+          trackEvent('club_toggled', { club_id: clubId });
         });
       }
 
@@ -2568,195 +2875,259 @@
         walletSaveCloseBtn.addEventListener('click', () => {
           state.isWalletOpen = false;
           renderWallet();
+          trackEvent('wallet_toggled', { open: false });
           showToast('הבחירות נשמרו');
         });
       }
 
+      // Modal body events (Wallet card form & Contact popup links)
       const modalBody = document.getElementById('appModalBody');
-      modalBody.addEventListener('change', event => {
-        if (event.target.id !== 'walletVoucherSelect') return;
-        const isCustom = event.target.value === CUSTOM_VOUCHER_VALUE;
-        document.getElementById('walletCustomNameWrapper').classList.toggle('hidden', !isCustom);
-        const input = document.getElementById('walletCustomNameInput');
-        input.required = isCustom;
-        if (isCustom) input.focus();
-      });
-      modalBody.addEventListener('submit', event => {
-        if (event.target.id !== 'walletCardForm') return;
-        event.preventDefault();
-        const select = document.getElementById('walletVoucherSelect');
-        const isCustom = select.value === CUSTOM_VOUCHER_VALUE;
-        const option = WALLET_DROPDOWN_VOUCHERS.find(voucher => voucher.voucherId === select.value);
-        const name = isCustom ? document.getElementById('walletCustomNameInput').value.trim() : option && option.name;
-        if (!name) return;
-        const data = {
-          voucherId: isCustom ? null : select.value,
-          name,
-          balance: Math.max(0, Math.round(Number(document.getElementById('walletBalanceInput').value) || 0)),
-          isLinked: !isCustom
-        };
-        const card = state.walletCards.find(item => item.id === state.editingWalletCardId);
-        if (card) Object.assign(card, data);
-        else state.walletCards.push({ id: state.walletNextId++, ...data });
-        saveWalletCards(state.walletCards);
-        closeModal();
-        renderWallet();
-        recomputeAndRenderUI(false);
-        showToast('הכרטיס נשמר');
-      });
-      modalBody.addEventListener('click', event => {
-        if (event.target.id !== 'walletDeleteCardBtn' || state.editingWalletCardId === null) return;
-        state.walletCards = state.walletCards.filter(card => card.id !== state.editingWalletCardId);
-        saveWalletCards(state.walletCards);
-        closeModal();
-        renderWallet();
-        recomputeAndRenderUI(false);
-        showToast('הכרטיס הוסר');
-      });
-      // Refresh button
-      document.getElementById('refreshDataBtn').addEventListener('click', () => {
-        loadAllSheetData(true);
-      });
+      if (modalBody) {
+        modalBody.addEventListener('change', (e) => {
+          if (e.target.id !== 'walletVoucherSelect') return;
+          const isCustom = e.target.value === CUSTOM_VOUCHER_VALUE;
+          const customWrapper = document.getElementById('walletCustomNameWrapper');
+          const customInput = document.getElementById('walletCustomNameInput');
+          if (customWrapper && customInput) {
+            customWrapper.classList.toggle('hidden', !isCustom);
+            customInput.required = isCustom;
+            if (isCustom) customInput.focus();
+          }
+        });
 
-      // Provider filter dropdown
-      document.getElementById('providerFilterOptions').addEventListener('change', (e) => {
-        if (!e.target.matches('input[type="checkbox"]')) return;
-        if (e.target.hasAttribute('data-provider-all')) {
-          state.providerFilters = e.target.checked ? null : [];
-        } else {
-          const inputs = [...document.querySelectorAll('#providerFilterOptions input[data-provider]')];
-          const selected = inputs.filter(input => input.checked).map(input => input.value);
-          state.providerFilters = selected.length === inputs.length ? null : selected;
-        }
-        renderProviderSelection();
-        recomputeAndRenderUI(true);
-      });
-
-      // Birthday banner click / keyboard
-      const bdayCard = document.getElementById('birthdayBannerCard');
-      bdayCard.addEventListener('click', openBirthdayPerksModal);
-      bdayCard.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        modalBody.addEventListener('submit', (e) => {
+          if (e.target.id !== 'walletCardForm') return;
           e.preventDefault();
-          openBirthdayPerksModal();
-        }
-      });
 
-      // Reset ("ניקוי") button
-      document.getElementById('resetAllBtn').addEventListener('click', resetToInitialEmptyState);
+          const selectEl = document.getElementById('walletVoucherSelect');
+          const customInputEl = document.getElementById('walletCustomNameInput');
+          const balanceEl = document.getElementById('walletBalanceInput');
+          if (!selectEl || !balanceEl) return;
 
-      // Search input typing & focus
+          const selectVal = selectEl.value;
+          const isCustom = selectVal === CUSTOM_VOUCHER_VALUE;
+          const balance = Math.max(0, Math.round(Number(balanceEl.value) || 0));
+
+          let voucherId = null;
+          let name = '';
+          let isLinked = false;
+
+          if (isCustom) {
+            name = customInputEl ? customInputEl.value.trim() : '';
+            if (!name) return;
+          } else {
+            voucherId = selectVal;
+            const found = WALLET_DROPDOWN_VOUCHERS.find(v => v.voucherId === voucherId);
+            name = found ? found.name : selectEl.options[selectEl.selectedIndex].text;
+            isLinked = true;
+          }
+
+          if (state.editingWalletCardId !== null) {
+            const card = state.walletCards.find(c => c.id === state.editingWalletCardId);
+            if (card) {
+              card.voucherId = voucherId;
+              card.name = name;
+              card.balance = balance;
+              card.isLinked = isLinked;
+            }
+          } else {
+            state.walletCards.push({
+              id: state.walletNextId++,
+              voucherId,
+              name,
+              balance,
+              isLinked
+            });
+          }
+
+          saveWalletCards(state.walletCards);
+          closeModal();
+          renderWallet();
+          recomputeAndRenderUI(false);
+          showToast('הכרטיס נשמר');
+          trackEvent('wallet_card_saved', { linked: isLinked });
+        });
+
+        modalBody.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'walletDeleteCardBtn') {
+            if (state.editingWalletCardId === null) return;
+            state.walletCards = state.walletCards.filter(c => c.id !== state.editingWalletCardId);
+            saveWalletCards(state.walletCards);
+            closeModal();
+            renderWallet();
+            recomputeAndRenderUI(false);
+            showToast('הכרטיס הוסר');
+            return;
+          }
+
+          const sendEmailBtn = e.target.closest('#contactSendEmailBtn');
+          if (sendEmailBtn) {
+            trackEvent('contact_email_clicked');
+            copyTextToClipboard('evamahlev@gmail.com', () => {
+              showToast('כתובת המייל הועתקה ללוח');
+            });
+            return;
+          }
+
+          const copyEmailIconBtn = e.target.closest('#contactCopyEmailIconBtn');
+          if (copyEmailIconBtn) {
+            trackEvent('contact_email_copied');
+            copyTextToClipboard('evamahlev@gmail.com', () => {
+              const copyIcon = document.getElementById('contactCopyIcon');
+              const checkIcon = document.getElementById('contactCopiedCheckIcon');
+              if (copyIcon) copyIcon.classList.add('hidden');
+              if (checkIcon) checkIcon.classList.remove('hidden');
+              showToast('כתובת המייל הועתקה ללוח');
+              setTimeout(() => {
+                if (copyIcon) copyIcon.classList.remove('hidden');
+                if (checkIcon) checkIcon.classList.add('hidden');
+              }, 2000);
+            });
+            return;
+          }
+
+          const linkedinBtn = e.target.closest('#contactLinkedinBtn');
+          if (linkedinBtn) {
+            trackEvent('contact_linkedin_clicked');
+          }
+        });
+      }
+
+      // Brand search & dropdown
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      if (resetAllBtn) resetAllBtn.addEventListener('click', resetToInitialEmptyState);
+
       const searchInput = document.getElementById('brandSearchInput');
-      searchInput.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        state.isDropdownOpen = true;
-        recomputeAndRenderUI(true);
-      });
-
-      searchInput.addEventListener('focus', () => {
-        if (state.brands.length > 0) {
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
           state.isDropdownOpen = true;
+          recomputeAndRenderUI(true);
+        });
+        searchInput.addEventListener('focus', () => {
+          if (state.brands.length > 0) {
+            state.isDropdownOpen = true;
+            renderDropdown(true);
+          }
+        });
+      }
+
+      const clearSearchBtn = document.getElementById('clearSearchInputBtn');
+      if (clearSearchBtn) {
+        clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          if (searchInput) searchInput.value = '';
+          state.isDropdownOpen = true;
+          recomputeAndRenderUI(true);
+          if (searchInput) searchInput.focus();
+        });
+      }
+
+      const allBrandsToggleBtn = document.getElementById('allBrandsToggleBtn');
+      if (allBrandsToggleBtn) {
+        allBrandsToggleBtn.addEventListener('click', () => {
+          state.isDropdownOpen = !state.isDropdownOpen;
           renderDropdown(true);
-        }
-      });
+        });
+      }
 
-      // Clear text button inside search input
-      document.getElementById('clearSearchInputBtn').addEventListener('click', () => {
-        state.searchQuery = '';
-        searchInput.value = '';
-        state.isDropdownOpen = true;
-        recomputeAndRenderUI(true);
-        searchInput.focus();
-      });
-
-      // "כל המותגים" toggle button
-      document.getElementById('allBrandsToggleBtn').addEventListener('click', () => {
-        state.isDropdownOpen = !state.isDropdownOpen;
-        renderDropdown(true);
-      });
-
-      // Dropdown list event delegation & incremental scroll loading
       const dropdownList = document.getElementById('brandsDropdownList');
-      dropdownList.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-brand-id]');
-        if (!btn) return;
-        const brandId = btn.getAttribute('data-brand-id');
-        const found = state.brands.find(b => b.brand_id === brandId);
-        if (!found) return;
+      if (dropdownList) {
+        dropdownList.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-brand-id]');
+          if (!btn) return;
+          const found = state.brands.find(b => b.brand_id === btn.getAttribute('data-brand-id'));
+          if (!found) return;
+          state.selectedBrandId = found.brand_id;
+          state.searchQuery = found.canonical_name;
+          state.isDropdownOpen = false;
+          if (searchInput) searchInput.value = found.canonical_name;
+          recomputeAndRenderUI(true);
+          trackEvent('brand_selected', { brand: found.canonical_name });
+        });
 
-        state.selectedBrandId = found.brand_id;
-        state.searchQuery = found.canonical_name;
-        state.isDropdownOpen = false;
-        searchInput.value = found.canonical_name;
-        recomputeAndRenderUI(true);
-      });
+        dropdownList.addEventListener('scroll', () => {
+          if (dropdownList.scrollHeight - dropdownList.scrollTop - dropdownList.clientHeight < 90) {
+            appendMoreDropdownItems();
+          }
+        });
+      }
 
-      dropdownList.addEventListener('scroll', () => {
-        const remaining = dropdownList.scrollHeight - dropdownList.scrollTop - dropdownList.clientHeight;
-        if (remaining < 90) {
-          appendMoreDropdownItems();
-        }
-      });
-
-      // Close dropdown when clicking outside
       document.addEventListener('click', (e) => {
         const providerDropdown = document.getElementById('providerFilterDropdown');
-        if (!providerDropdown.contains(e.target)) {
+        if (providerDropdown && !providerDropdown.contains(e.target)) {
           providerDropdown.open = false;
         }
         const wrapper = document.getElementById('brandsDropdownWrapper');
-        const clearBtn = document.getElementById('clearSearchInputBtn');
-        if (
-          state.isDropdownOpen &&
-          !wrapper.contains(e.target) &&
-          e.target !== searchInput &&
-          e.target !== clearBtn
-        ) {
+        if (state.isDropdownOpen && wrapper && !wrapper.contains(e.target) && e.target !== searchInput && e.target !== clearSearchBtn) {
           state.isDropdownOpen = false;
           renderDropdown(false);
         }
       });
 
-      // Channel filter tabs
-      document.getElementById('tabChannelAll').addEventListener('click', () => {
-        state.channelFilter = 'all';
-        recomputeAndRenderUI(false);
-      });
-
-      document.getElementById('tabChannelOnline').addEventListener('click', () => {
-        state.channelFilter = 'online';
-        recomputeAndRenderUI(false);
-      });
-
-      // Loyalty club "לפרטים" button delegation
-      document.getElementById('loyaltyClubContainer').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-club-id]');
-        if (!btn) return;
-        openClubDetailsModal(btn.getAttribute('data-club-id'));
-      });
-
-      // Empty state quick reset inside vouchers list
-      document.getElementById('vouchersList').addEventListener('click', (e) => {
-        if (e.target && e.target.id === 'resetFiltersInsideEmptyBtn') {
+      const tabAll = document.getElementById('tabChannelAll');
+      if (tabAll) {
+        tabAll.addEventListener('click', () => {
           state.channelFilter = 'all';
-          state.providerFilters = null;
-          renderProviderSelection();
-          recomputeAndRenderUI(true);
-        }
-      });
+          recomputeAndRenderUI(false);
+          trackEvent('channel_switched', { channel: 'all' });
+        });
+      }
 
-      // Modal close actions (X, button, backdrop, Escape)
-      document.getElementById('appModalCloseX').addEventListener('click', closeModal);
-      document.getElementById('appModalCloseBtn').addEventListener('click', closeModal);
-      document.getElementById('appModalOverlay').addEventListener('click', (e) => {
-        if (e.target.id === 'appModalOverlay') closeModal();
-      });
+      const tabOnline = document.getElementById('tabChannelOnline');
+      if (tabOnline) {
+        tabOnline.addEventListener('click', () => {
+          state.channelFilter = 'online';
+          recomputeAndRenderUI(false);
+          trackEvent('channel_switched', { channel: 'online' });
+        });
+      }
+
+      const clubContainer = document.getElementById('loyaltyClubContainer');
+      if (clubContainer) {
+        clubContainer.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-club-id]');
+          if (btn) openClubDetailsModal(btn.getAttribute('data-club-id'));
+        });
+      }
+
+      const vouchersList = document.getElementById('vouchersList');
+      if (vouchersList) {
+        vouchersList.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'resetFiltersInsideEmptyBtn') {
+            state.channelFilter = 'all';
+            state.providerFilters = null;
+            saveProviderFilters(null);
+            renderProviderSelection();
+            recomputeAndRenderUI(true);
+          }
+        });
+      }
+
+      const footerContactBtn = document.getElementById('footerContactBtn');
+      if (footerContactBtn) footerContactBtn.addEventListener('click', openContactModal);
+
+      const footerCreditBtn = document.getElementById('footerCreditBtn');
+      if (footerCreditBtn) footerCreditBtn.addEventListener('click', openContactModal);
+
+      const closeX = document.getElementById('appModalCloseX');
+      if (closeX) closeX.addEventListener('click', closeModal);
+
+      const closeBtn = document.getElementById('appModalCloseBtn');
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+      const modalOverlay = document.getElementById('appModalOverlay');
+      if (modalOverlay) {
+        modalOverlay.addEventListener('click', (e) => {
+          if (e.target.id === 'appModalOverlay') closeModal();
+        });
+      }
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeModal();
           const providerDropdown = document.getElementById('providerFilterDropdown');
-          if (providerDropdown.open) {
+          if (providerDropdown && providerDropdown.open) {
             providerDropdown.open = false;
             document.getElementById('providerFilterToggle').focus();
           }
