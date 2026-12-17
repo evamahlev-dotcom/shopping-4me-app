@@ -33,8 +33,8 @@ SHEETS = {
         {"voucher_id": "rami_levy", "voucher_name": "Full", "provider": "Live-only provider", "discount_pct": 10},
     ]),
     "Brands_Master": gviz([
-        {"brand_id": "regular", "canonical_name": "Regular", "tav_hazahav": True, "tav_hazahav_online": True},
-        {"brand_id": "other", "canonical_name": "Other", "tav_hazahav": False, "tav_hazahav_online": False},
+        {"brand_id": "regular", "canonical_name": "Regular", "category": "Fashion", "tav_hazahav": True, "tav_hazahav_online": True},
+        {"brand_id": "other", "canonical_name": "Other", "category": "", "tav_hazahav": True, "tav_hazahav_online": False},
     ]),
     "Loyalty_Clubs": gviz([
         {"club_id": "club1", "club_name": "Club", "participating_brands": "Regular", "birthday_benefit": "Birthday gift"},
@@ -127,7 +127,7 @@ class AppTests(unittest.TestCase):
         self.filter_all(True)
         self.assertIsNone(self.page.evaluate(f"localStorage.getItem('{FILTER_KEY}')"))
 
-    def test_empty_wallet_buyme_and_channel_results(self):
+    def test_empty_wallet_buyme_and_brand_results(self):
         self.load()
         expect(self.page.locator("#walletSubtitleText")).to_have_text("אפשר להוסיף שוברים ומועדונים להצגה")
         self.assertEqual(self.page.evaluate("state.walletCards"), [])
@@ -138,7 +138,9 @@ class AppTests(unittest.TestCase):
         self.filter_all(False)
         self.page.locator("#walletToggleBtn").click()
         self.page.locator("#walletAccordionAddBtn").click()
+        expect(self.page.locator("#walletCardSubmitBtn")).to_be_disabled()
         self.page.locator("#walletBalanceInput").fill("250")
+        expect(self.page.locator("#walletCardSubmitBtn")).to_be_enabled()
         self.page.locator("#walletCardForm button[type=submit]").click()
         expect(self.page.locator("#walletSubtitleText")).to_have_text("כל השוברים והמועדונים שלי")
         expect(self.page.locator("#statBrandsCount")).to_have_text("2")
@@ -147,18 +149,14 @@ class AppTests(unittest.TestCase):
         expect(self.page.locator("#selectedBrandMaxDiscount")).to_have_text("—")
         expect(self.page.locator("#walletMatchedSection")).to_be_visible()
         expect(self.page.locator("#voucherCountMeta")).to_have_text("0 אפשרויות")
-        self.page.locator("#tabChannelOnline").click()
-        expect(self.page.locator("#walletMatchedSection")).to_be_hidden()
-        expect(self.page.locator("#statBrandsCount")).to_have_text("1")
-        self.page.locator("#tabChannelAll").click()
-        expect(self.page.locator("#statBrandsCount")).to_have_text("2")
+        self.assertEqual(self.page.locator("#tabChannelAll, #tabChannelOnline").count(), 0)
+        expect(self.page.locator("#vouchersList")).to_have_text("לא נמצאו שוברים לרכישה בהנחה עבור מותג זה.")
+        self.assertEqual(self.page.locator("#vouchersList button").count(), 0)
         self.page.locator("[data-wallet-card-id]").click()
         self.page.locator("#walletBalanceInput").fill("0")
-        self.page.locator("#walletCardForm button[type=submit]").click()
-        expect(self.page.locator("#statBrandsCount")).to_have_text("0")
-        expect(self.page.locator("#walletMatchedSection")).to_be_hidden()
-        self.page.locator("[data-wallet-card-id]").click()
+        expect(self.page.locator("#walletCardSubmitBtn")).to_be_disabled()
         self.page.locator("#walletDeleteCardBtn").click()
+        expect(self.page.locator("#statBrandsCount")).to_have_text("0")
         expect(self.page.locator("#walletSubtitleText")).to_have_text("אפשר להוסיף שוברים ומועדונים להצגה")
 
     def test_club_subtitle_birthday_and_analytics_privacy(self):
@@ -174,8 +172,14 @@ class AppTests(unittest.TestCase):
         self.page.locator("#walletSaveCloseBtn").click()
         self.page.locator("#allBrandsToggleBtn").click()
         self.page.locator("[data-brand-id=regular]").click()
-        self.page.locator("#tabChannelOnline").click()
-        self.page.locator("#tabChannelAll").click()
+        expect(self.page.locator("#loyaltyClubContainer")).to_contain_text("יש לי מועדון לקוחות במותג")
+        self.page.locator("#loyaltyClubContainer [data-club-id]").click()
+        expect(self.page.locator("#appModalBadge")).to_be_hidden()
+        self.assertNotIn("border-b", self.page.locator("#appModalHeader").get_attribute("class"))
+        self.assertNotIn("border-t", self.page.locator("#appModalFooter").get_attribute("class"))
+        self.page.locator("#appModalCloseBtn").click()
+        self.page.locator("#searchModeVoucherBtn").click()
+        self.page.locator("#searchModeBrandBtn").click()
         self.page.locator("#walletToggleBtn").click()
         self.page.locator("[data-profile-club-id]").click()
         expect(self.page.locator("#walletSubtitleText")).to_have_text("אפשר להוסיף שוברים ומועדונים להצגה")
@@ -189,7 +193,7 @@ class AppTests(unittest.TestCase):
         names = {event["name"] for event in events}
         self.assertTrue({
             "wallet_toggled", "wallet_tab_switched", "club_toggled", "brand_selected",
-            "channel_switched", "wallet_card_saved",
+            "search_mode_switched", "wallet_card_saved",
         }.issubset(names))
         self.assertIn({"name": "wallet_toggled", "props": {"open": False}}, events)
         self.assertNotIn("98765", json.dumps(events))
@@ -289,6 +293,69 @@ class AppTests(unittest.TestCase):
         self.page.locator("#refreshDataBtn").click()
         self.page.wait_for_function("!document.getElementById('refreshDataBtn').disabled")
         self.assertEqual(self.page.evaluate("state.brands.filter(b => b.canonical_name === 'Regular').length"), 1)
+
+    def test_hero_copy_version_and_no_sheets_wording(self):
+        self.load()
+        header = self.page.locator("header").inner_text()
+        self.assertIn("כל ההנחות שלי במקום אחד", header)
+        self.assertNotIn("בוחרים חכם", self.page.content())
+        expect(self.page.locator("#appVersionLabel")).to_have_text("v1.4.0")
+        self.page.locator("#refreshDataBtn").click()
+        expect(self.page.locator("#statusToast")).to_have_text("הנתונים עודכנו")
+        body = self.page.locator("body").inner_text()
+        self.assertNotIn("Sheets", body)
+        self.assertNotIn("שיטס", body)
+
+    def test_share_uses_native_share_then_clipboard_fallback(self):
+        self.load()
+        self.page.evaluate("""
+            window.shared = null;
+            navigator.share = async (data) => { window.shared = data; };
+        """)
+        self.page.locator("#shareSiteBtn").click()
+        self.page.wait_for_function("window.shared !== null")
+        self.assertEqual(self.page.evaluate("window.shared.url"), "http://app.test/")
+        self.page.evaluate("""
+            delete navigator.share;
+            Object.defineProperty(navigator, 'share', {configurable: true, value: undefined});
+            window.copiedText = '';
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true, value: {writeText: async text => {window.copiedText = text;}}
+            });
+        """)
+        self.page.locator("#shareSiteBtn").click()
+        expect(self.page.locator("#statusToast")).to_have_text("קישור לאתר הועתק ללוח")
+        self.assertEqual(self.page.evaluate("window.copiedText"), "http://app.test/")
+
+    def test_search_by_voucher_with_category_filter(self):
+        self.load()
+        self.page.locator("#allBrandsToggleBtn").click()
+        self.page.locator("[data-brand-id=regular]").click()
+        expect(self.page.locator("#selectedBrandWorkspace")).to_be_visible()
+        self.page.locator("#searchModeVoucherBtn").click()
+        expect(self.page.locator("#searchModeVoucherBtn")).to_have_attribute("aria-selected", "true")
+        expect(self.page.locator("#selectedBrandWorkspace")).to_be_hidden()
+        expect(self.page.locator("#brandSearchInput")).to_be_hidden()
+        self.page.locator("#voucherLookupSelect").select_option("tav_hazahav")
+        chips = self.page.locator("#voucherCategoryChips button").all_inner_texts()
+        self.assertEqual([c.strip() for c in chips], ["הכל", "Fashion", "כללי"])
+        self.assertEqual([t.strip() for t in self.page.locator("#voucherBrandsList li").all_inner_texts()], ["Other", "Regular"])
+        self.page.locator("#voucherCategoryChips [data-category='כללי']").click()
+        self.assertEqual([t.strip() for t in self.page.locator("#voucherBrandsList li").all_inner_texts()], ["Other"])
+        expect(self.page.locator("#voucherLookupCount")).to_have_text("1 מותגים")
+        self.page.locator("#searchModeBrandBtn").click()
+        expect(self.page.locator("#selectedBrandWorkspace")).to_be_visible()
+
+    def test_wallet_collapse_keeps_wallet_in_view(self):
+        self.page.set_viewport_size({"width": 390, "height": 500})
+        self.load()
+        self.page.locator("#walletToggleBtn").click()
+        self.page.locator("#walletTabClubsBtn").click()
+        self.page.locator("#walletSaveCloseBtn").scroll_into_view_if_needed()
+        self.page.locator("#walletSaveCloseBtn").click()
+        self.page.wait_for_function("document.getElementById('walletSection').getBoundingClientRect().top >= -1")
+        top = self.page.evaluate("document.getElementById('walletSection').getBoundingClientRect().top")
+        self.assertLess(top, 500)
 
 
 if __name__ == "__main__":
