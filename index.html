@@ -59,6 +59,7 @@
       --surface-subtle: #F8FAFC;
       --border-cool: #E2E8F0;
       --border-soft: #DCE3EE;
+      --border-control: #7F8FA5; /* 3:1 against white & #F8FAFC (WCAG 1.4.11) */
       --text-navy: #13294B;
       --text-secondary: #334155;
       --text-slate: #475569;
@@ -142,7 +143,9 @@
       flex-direction: column;
       align-items: stretch;
       justify-content: center;
-      margin-top: 5px;
+      margin: 5px 0 0;
+      font-size: inherit;
+      font-weight: inherit;
     }
 
     .hero-logo-title {
@@ -161,7 +164,7 @@
 
     .hero-logo-subtitle {
       font-family: 'Rubik', system-ui, sans-serif;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 500;
       line-height: 1.15;
       letter-spacing: 0.04em;
@@ -174,20 +177,27 @@
     /* Frameless share control in the hero's top-left corner */
     .hero-share-btn {
       position: absolute;
-      top: 10px;
-      left: 12px;
+      top: 2px;
+      left: 4px;
       z-index: 20;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px;
+      min-height: 44px;
+      padding: 0 10px;
       border: none;
       background: none;
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 11.5px;
-      font-weight: 600;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      /* Dark halo keeps white text readable over the light pink corner */
+      text-shadow: 0 0 2px rgba(19, 41, 75, 0.85), 0 1px 4px rgba(19, 41, 75, 0.6);
       cursor: pointer;
       transition: opacity 0.16s ease, transform 0.14s ease;
+    }
+
+    .hero-share-btn svg {
+      filter: drop-shadow(0 0 1.5px rgba(19, 41, 75, 0.85));
     }
 
     .hero-share-btn:hover {
@@ -313,7 +323,7 @@
 
     /* LEVEL 3 — Selection chips (wallet clubs & category filter) */
     .club-chip {
-      border: 1px solid var(--border-soft);
+      border: 1px solid var(--border-control);
       background-color: #FFFFFF;
       color: var(--text-navy);
       transition: all 0.16s ease;
@@ -336,7 +346,7 @@
     }
 
     #brandSearchInput::placeholder {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 400;
       color: var(--text-muted);
     }
@@ -407,6 +417,13 @@
     .modal-panel {
       animation: modalPop 0.18s ease-out forwards;
     }
+
+    @media (max-height: 520px) {
+      #appModalOverlay { padding: 8px; }
+      .modal-panel { max-height: calc(100vh - 16px) !important; }
+      #appModalBody { padding-top: 12px; padding-bottom: 12px; }
+      #appModalBody form { gap: 10px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .hero-wave-layer, .top-voucher-card, .modal-panel { animation: none; }
     }
@@ -430,7 +447,7 @@
 
     <div class="max-w-[480px] mx-auto relative z-10 text-center">
       <!-- Compact Shopping 4 me Logo Lockup -->
-      <div class="hero-logo-lockup" aria-label="Shopping 4 me — כל ההנחות שלי במקום אחד">
+      <div class="hero-logo-lockup">
         <svg class="hero-logo-bags" viewBox="0 0 38 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path
             d="M11.5 14V9.5C11.5 6.2 14.2 3.8 17.5 3.8C20.8 3.8 23.5 6.2 23.5 9.5V12.5"
@@ -454,10 +471,10 @@
           />
         </svg>
 
-        <div class="hero-logo-text-stack">
+        <h1 class="hero-logo-text-stack">
           <span class="hero-logo-title" dir="ltr">Shopping 4 me</span>
           <span class="hero-logo-subtitle" dir="rtl">כל ההנחות שלי במקום אחד</span>
-        </div>
+        </h1>
       </div>
     </div>
   </header>
@@ -479,7 +496,7 @@
       <button
         id="refreshDataBtn"
         type="button"
-        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white text-[#13294B] text-[11.5px] font-semibold cursor-pointer transition active:scale-95 shrink-0"
+        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#7F8FA5] bg-[#F8FAFC] hover:bg-white text-[#13294B] text-[11.5px] font-semibold cursor-pointer transition active:scale-95 shrink-0"
       >
         <svg id="refreshIcon" class="w-3 h-3 text-[#13294B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -489,29 +506,27 @@
     </section>
 
     <!-- 3. MONTHLY BIRTHDAY BENEFIT BANNER (Shown ONLY when birthMonth === currentMonth AND selected clubs > 0) -->
-    <section
+    <button
       id="birthdayBannerCard"
-      aria-label="הטבות יום הולדת במועדונים"
-      role="button"
-      tabindex="0"
-      class="hidden clean-card overflow-hidden cursor-pointer hover:border-[#13294B]/35 transition group"
+      type="button"
+      class="hidden w-full text-right clean-card overflow-hidden cursor-pointer hover:border-[#13294B]/35 transition group"
     >
-      <div class="birthday-accent-bar"></div>
-      <div class="px-4 py-3 flex items-center justify-between gap-3">
-        <div class="space-y-1 min-w-0">
-          <div id="birthdayBannerTitle" class="text-[14px] font-extrabold text-[#13294B] leading-snug">
+      <span class="birthday-accent-bar block"></span>
+      <span class="px-4 py-3 flex items-center justify-between gap-3">
+        <span class="block space-y-1 min-w-0">
+          <span id="birthdayBannerTitle" class="block text-[14px] font-extrabold text-[#13294B] leading-snug">
             🎉 החודש חוגגים יום הולדת!
-          </div>
-          <p id="birthdayBannerSubtitle" class="text-[12px] text-[#475569] leading-relaxed">
+          </span>
+          <span id="birthdayBannerSubtitle" class="block text-[12px] text-[#475569] leading-relaxed">
             הטבות: —
-          </p>
-        </div>
+          </span>
+        </span>
 
-        <span class="btn-action shrink-0" aria-hidden="true">
+        <span class="btn-action shrink-0">
           לפרטים
         </span>
-      </div>
-    </section>
+      </span>
+    </button>
 
     <!-- 4. STATS & COMPACT PROVIDER FILTER ROW -->
     <section aria-label="נתוני מאגר וסינון ספקים" class="clean-card px-3.5 py-2.5 flex items-center justify-between gap-2">
@@ -520,7 +535,7 @@
           <div id="statBrandsCount" class="text-xl font-extrabold text-[#13294B] leading-none tabular-nums">
             —
           </div>
-          <div class="text-[11px] font-medium text-[#475569] mt-1 whitespace-nowrap">
+          <div class="text-[12px] font-medium text-[#475569] mt-1 whitespace-nowrap">
             מותגים לחיפוש
           </div>
         </div>
@@ -531,7 +546,7 @@
           <div id="statVouchersCount" class="text-xl font-extrabold text-[#13294B] leading-none tabular-nums">
             —
           </div>
-          <div class="text-[11px] font-medium text-[#475569] mt-1 whitespace-nowrap">
+          <div class="text-[12px] font-medium text-[#475569] mt-1 whitespace-nowrap">
             סוגי שוברים
           </div>
         </div>
@@ -539,7 +554,7 @@
 
       <!-- Compact Provider Filter Dropdown -->
       <div class="flex flex-col items-end gap-1 shrink-0 w-[108px] sm:w-[130px]">
-        <span id="providerFilterLabel" class="text-[11px] font-semibold text-[#64748B] whitespace-nowrap">
+        <span id="providerFilterLabel" class="text-[12px] font-semibold text-[#64748B] whitespace-nowrap">
           ספקי שוברים
         </span>
         <details id="providerFilterDropdown" class="relative w-full">
@@ -547,7 +562,7 @@
             id="providerFilterToggle"
             aria-labelledby="providerFilterLabel providerFilterSummary"
             aria-controls="providerFilterOptions"
-            class="list-none flex items-center justify-between gap-1.5 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-white px-2 py-1.5 text-[11.5px] font-semibold text-[#13294B] focus-visible:outline focus-visible:outline-2 cursor-pointer transition"
+            class="list-none flex items-center justify-between gap-1.5 rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] hover:bg-white px-2 py-1.5 text-[11.5px] font-semibold text-[#13294B] focus-visible:outline focus-visible:outline-2 cursor-pointer transition"
           >
             <span id="providerFilterSummary" class="truncate">הכל</span>
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -669,7 +684,7 @@
               <select
                 id="profileBirthDay"
                 aria-label="יום לידה"
-                class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-2.5 py-2 text-[12.5px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+                class="w-full rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] focus:bg-white px-2.5 py-2 text-[16px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
               >
                 <option value="">יום</option>
               </select>
@@ -677,7 +692,7 @@
               <select
                 id="profileBirthMonth"
                 aria-label="חודש לידה"
-                class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-2.5 py-2 text-[12.5px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+                class="w-full rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] focus:bg-white px-2.5 py-2 text-[16px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
               >
                 <option value="">חודש</option>
                 <option value="1">ינואר (1)</option>
@@ -702,7 +717,7 @@
               <span class="text-[12px] font-bold text-[#13294B]">
                 באילו מועדונים יש לי חברות?
               </span>
-              <span id="profileSelectedClubsCount" class="text-[11px] font-semibold text-[#64748B] tabular-nums">
+              <span id="profileSelectedClubsCount" class="text-[12px] font-semibold text-[#64748B] tabular-nums">
                 0 נבחרו
               </span>
             </div>
@@ -790,8 +805,12 @@
           type="text"
           value=""
           autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="brandsDropdownList"
           placeholder="חיפוש מותג"
-          class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white pr-10 pl-10 py-3 text-[15px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+          class="w-full rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] focus:bg-white pr-10 pl-10 py-3 text-[16px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
         />
 
         <button
@@ -811,7 +830,7 @@
           type="button"
           aria-expanded="false"
           aria-controls="brandsDropdownPanel"
-          class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] hover:bg-slate-100 text-[#13294B] text-sm font-semibold cursor-pointer transition"
+          class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] hover:bg-slate-100 text-[#13294B] text-sm font-semibold cursor-pointer transition"
         >
           <span id="allBrandsToggleLabel" class="truncate">כל המותגים</span>
           <svg id="allBrandsChevron" class="w-4 h-4 text-[#475569] transition-transform duration-150 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
@@ -823,12 +842,12 @@
           id="brandsDropdownPanel"
           class="hidden mt-2 rounded-xl border border-[#DCE3EE] bg-white shadow-sm overflow-hidden"
         >
-          <div class="flex items-center justify-between px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-medium text-[#64748B]">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-medium text-[#64748B]">
             <span>בחירת מותג מהרשימה</span>
-            <span id="dropdownMatchesCount" class="tabular-nums">0 מותגים</span>
+            <span id="dropdownMatchesCount" class="tabular-nums" aria-live="polite">0 מותגים</span>
           </div>
 
-          <div id="brandsDropdownList" class="brands-dropdown-scroll divide-y divide-[#E2E8F0]">
+          <div id="brandsDropdownList" role="listbox" aria-label="רשימת מותגים" class="brands-dropdown-scroll divide-y divide-[#E2E8F0]">
             <!-- Populated dynamically -->
           </div>
         </div>
@@ -840,7 +859,7 @@
         <select
           id="voucherLookupSelect"
           aria-label="בחירת שובר"
-          class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-3.5 py-3 text-[14px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+          class="w-full rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] focus:bg-white px-3.5 py-3 text-[16px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
         >
           <option value="">בחירת שובר</option>
         </select>
@@ -851,11 +870,11 @@
           </div>
 
           <div class="rounded-xl border border-[#DCE3EE] bg-white overflow-hidden">
-            <div class="flex items-center justify-between px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-medium text-[#64748B]">
-              <span>מותגים שמכבדים את השובר</span>
+            <div class="flex items-center justify-between px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-medium text-[#64748B]">
+              <span id="voucherBrandsListLabel">מותגים שמכבדים את השובר</span>
               <span id="voucherLookupCount" class="tabular-nums">0 מותגים</span>
             </div>
-            <ul id="voucherBrandsList" class="brands-dropdown-scroll divide-y divide-[#E2E8F0]">
+            <ul id="voucherBrandsList" tabindex="0" aria-labelledby="voucherBrandsListLabel" class="brands-dropdown-scroll divide-y divide-[#E2E8F0]">
               <!-- Populated dynamically -->
             </ul>
           </div>
@@ -880,7 +899,7 @@
             <div id="selectedBrandMaxDiscount" class="text-[26px] font-extrabold text-[#13294B] leading-none tabular-nums">
               0%
             </div>
-            <div class="text-[11px] font-semibold text-[#475569] mt-1">
+            <div class="text-[12px] font-semibold text-[#475569] mt-1">
               הנחה מקסימלית
             </div>
           </div>
@@ -926,7 +945,7 @@
       <button
         id="footerContactBtn"
         type="button"
-        class="inline-flex items-center gap-1.5 py-0.5 text-[#13294B] hover:opacity-80 font-semibold cursor-pointer transition active:scale-95"
+        class="inline-flex items-center gap-1.5 min-h-[32px] px-1 text-[#13294B] hover:opacity-80 font-semibold cursor-pointer transition active:scale-95"
       >
         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="url(#contactMailGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <defs>
@@ -947,7 +966,7 @@
         id="footerCreditBtn"
         type="button"
         dir="ltr"
-        class="hover:text-[#13294B] transition cursor-pointer"
+        class="min-h-[32px] px-1 hover:text-[#13294B] transition cursor-pointer"
       >
         Created by <strong class="font-semibold">Eva Machlev</strong>
       </button>
@@ -955,17 +974,27 @@
       <span class="text-[#CBD5E1]" aria-hidden="true">•</span>
 
       <span id="appVersionLabel" class="tabular-nums" dir="ltr"></span>
+
+      <span class="text-[#CBD5E1]" aria-hidden="true">•</span>
+
+      <button
+        id="footerA11yBtn"
+        type="button"
+        class="min-h-[32px] px-1 underline underline-offset-2 hover:text-[#13294B] transition cursor-pointer"
+      >
+        הצהרת נגישות
+      </button>
     </footer>
 
-    <!-- Non-blocking Toast Feedback -->
-    <div
-      id="statusToast"
-      role="status"
-      aria-live="polite"
-      class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-[#13294B] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg whitespace-nowrap"
-    ></div>
-
   </main>
+
+    <!-- Non-blocking Toast Feedback -->
+  <div
+    id="statusToast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-[#13294B] text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg whitespace-nowrap"
+  ></div>
 
   <!-- 9. SHARED ACCESSIBLE MODAL OVERLAY -->
   <div
@@ -979,7 +1008,7 @@
       <div class="birthday-accent-bar shrink-0"></div>
       <div id="appModalHeader" class="px-5 pt-4 pb-3 flex items-start justify-between gap-3 border-b border-[#E2E8F0] shrink-0">
         <div class="space-y-1 min-w-0">
-          <span id="appModalBadge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
+          <span id="appModalBadge" class="inline-block text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
             פירוט
           </span>
           <h2 id="appModalTitle" class="text-lg font-extrabold text-[#13294B] leading-snug">
@@ -1017,7 +1046,7 @@
     /* =========================================================================
        1. CONFIGURATION & EMBEDDED REAL SNAPSHOT FALLBACK
        ========================================================================= */
-    const APP_VERSION = 'v1.4.0';
+    const APP_VERSION = 'v1.4.1';
     const SPREADSHEET_ID = '17goHkbhZU8XSf2N9LPw8XuTjak89eLvyB-XswJRedEM';
     const BUYME_SHEET = {
       spreadsheetId: '1nNMdALJiCNQ9d-jyJ96SfZAlM7yroFYzscXRxdqPzrc',
@@ -1263,6 +1292,49 @@
       });
 
       trackEvent('contact_opened');
+    }
+
+    function openAccessibilityStatement() {
+      openModal({
+        badge: '',
+        title: 'הצהרת נגישות',
+        showFooter: true,
+        showHeaderBorder: false,
+        showFooterBorder: false,
+        bodyHtml: `
+          <div class="space-y-3 text-[13.5px] text-[#334155] leading-relaxed">
+            <p>
+              חשוב לי שכל אחד ואחת יוכלו להשתמש באתר בנוחות, כולל אנשים עם מוגבלות.
+              האתר הותאם לפי הנחיות הנגישות WCAG 2.1 ברמה AA, שעליהן מבוסס התקן הישראלי ת"י 5568.
+            </p>
+            <div class="space-y-1">
+              <p class="font-semibold text-[#13294B]">מה נעשה באתר</p>
+              <ul class="list-disc pr-5 space-y-0.5">
+                <li>ניווט מלא במקלדת, כולל רשימת המותגים (חיצים, Enter ו-Escape)</li>
+                <li>תמיכה בקוראי מסך: כותרות, תוויות לכפתורים ולשדות, והודעות מערכת מוקראות</li>
+                <li>ניגודיות צבעים מספקת לטקסט ולגבולות של שדות וכפתורים</li>
+                <li>אפשרות הגדלה בזום, ותצוגה תקינה גם במסכים צרים ובמצב לרוחב</li>
+                <li>הפחתת אנימציות למי שביקש זאת בהגדרות המכשיר</li>
+              </ul>
+            </div>
+            <div class="space-y-1">
+              <p class="font-semibold text-[#13294B]">מגבלות ידועות</p>
+              <p>
+                פרטי ההטבות והשוברים מגיעים ממקורות חיצוניים ומתעדכנים מעת לעת. ייתכן שחלק מהמידע לא יהיה מדויק או מלא.
+              </p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-semibold text-[#13294B]">נתקלת בבעיה?</p>
+              <p>
+                אם משהו באתר לא נגיש עבורך, אשמח לשמוע ולתקן.
+                <button id="a11yContactBtn" type="button" class="font-semibold text-[#13294B] underline underline-offset-2 cursor-pointer">ליצירת קשר</button>
+              </p>
+            </div>
+            <p class="text-[12px] text-[#64748B]">ההצהרה עודכנה בדצמבר 2026.</p>
+          </div>
+        `
+      });
+      trackEvent('a11y_statement_opened');
     }
 
     async function copyTextToClipboard(text, onSuccess) {
@@ -2067,12 +2139,15 @@
       const { brand, maxDiscount, matchedAlias } = entry;
       const isSelected = brand.brand_id === state.selectedBrandId;
       const aliasHint = matchedAlias
-        ? `<span class="text-[11px] font-normal text-[#64748B] mr-1.5">(${escapeHtml(matchedAlias)})</span>`
+        ? `<span class="text-[12px] font-normal text-[#64748B] mr-1.5">(${escapeHtml(matchedAlias)})</span>`
         : '';
 
       return `
         <button
           type="button"
+          role="option"
+          tabindex="-1"
+          aria-selected="${isSelected}"
           data-brand-id="${escapeHtml(brand.brand_id)}"
           class="w-full px-3.5 py-3 text-right flex items-center justify-between gap-2 cursor-pointer transition ${
             isSelected
@@ -2084,7 +2159,7 @@
             <span>${escapeHtml(brand.canonical_name)}</span>${aliasHint}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-[11px] font-normal text-[#475569]">הנחה מקסימלית</span>
+            <span class="text-[12px] font-normal text-[#475569]">הנחה מקסימלית</span>
             <span class="text-[13.5px] font-extrabold text-[#13294B] tabular-nums">${maxDiscount > 0 ? formatPercent(maxDiscount) : '—'}</span>
           </div>
         </button>
@@ -2102,6 +2177,7 @@
       const selectedBrand = state.brands.find(b => b.brand_id === state.selectedBrandId);
       toggleLabel.textContent = selectedBrand ? selectedBrand.canonical_name : 'כל המותגים';
       toggleBtn.setAttribute('aria-expanded', state.isDropdownOpen ? 'true' : 'false');
+      document.getElementById('brandSearchInput').setAttribute('aria-expanded', state.isDropdownOpen ? 'true' : 'false');
       chevron.style.transform = state.isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)';
 
       if (!state.isDropdownOpen) {
@@ -2182,8 +2258,8 @@
         if (clubs.length > 0) {
           clubContainer.classList.remove('hidden');
           clubContainer.innerHTML = clubs.map((club, idx) => `
-            <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2 min-w-0">
+            <div class="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2 min-w-[9rem] flex-1">
                 <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <defs>
                     <linearGradient id="clubStarGrad_${idx}" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
@@ -2292,7 +2368,7 @@
               <div class="space-y-1.5 min-w-0">
                 ${
                   isBest
-                    ? `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#DCE3EE] text-[#13294B]">
+                    ? `<span class="inline-block text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#DCE3EE] text-[#13294B]">
                         ההנחה הגבוהה ביותר
                       </span>`
                     : ''
@@ -2306,7 +2382,7 @@
                 <div class="text-[25px] font-extrabold text-[#13294B] leading-none tabular-nums">
                   ${formatPercent(voucher.discount_pct)}
                 </div>
-                <div class="text-[11px] font-medium text-[#475569] mt-1">
+                <div class="text-[12px] font-medium text-[#475569] mt-1">
                   הנחה
                 </div>
               </div>
@@ -2475,13 +2551,24 @@
       titleEl.textContent = title;
       bodyEl.innerHTML = bodyHtml;
       footerEl.classList.toggle('hidden', !showFooter);
+      setBackgroundInert(true);
       overlayEl.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       if (closeXEl) closeXEl.focus();
     }
 
+    // While a modal is open, the page behind it can't be reached by Tab or by screen-reader swipes
+    function setBackgroundInert(isInert) {
+      document.querySelectorAll('body > header, body > main').forEach(el => {
+        el.inert = isInert;
+        if (isInert) el.setAttribute('aria-hidden', 'true');
+        else el.removeAttribute('aria-hidden');
+      });
+    }
+
     function closeModal() {
       const wasOpen = !document.getElementById('appModalOverlay').classList.contains('hidden');
+      setBackgroundInert(false);
       document.getElementById('appModalOverlay').classList.add('hidden');
       document.body.style.overflow = '';
       state.editingWalletCardId = null;
@@ -2659,7 +2746,7 @@
               </span>
               ${
                 !card.isLinked
-                  ? `<span class="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] shrink-0">
+                  ? `<span class="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] shrink-0">
                       הזנה ידנית
                     </span>`
                   : ''
@@ -2735,7 +2822,7 @@
             <select
               id="walletVoucherSelect"
               required
-              class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-3.5 py-2.5 text-[14px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+              class="w-full rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] focus:bg-white px-3.5 py-2.5 text-[16px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
             >
               ${optionsHtml}
             </select>
@@ -2751,7 +2838,7 @@
               ${isCustom ? 'required' : ''}
               placeholder="לדוגמה: גיפט קארד לחנות מקומית"
               value="${escapeHtml(customNameVal)}"
-              class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-3.5 py-2.5 text-[14px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
+              class="w-full rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] focus:bg-white px-3.5 py-2.5 text-[16px] font-semibold text-[#13294B] focus:border-[#13294B] focus:outline-none transition"
             />
             <p class="text-[11.5px] text-[#64748B] leading-relaxed">
               שובר שהוזן ידנית יישמר למעקב בארנק שלי, אך לא יופיע אוטומטית בחיפוש בתי עסק.
@@ -2770,7 +2857,7 @@
               required
               placeholder="0"
               value="${escapeHtml(balanceVal)}"
-              class="w-full rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] focus:bg-white px-3.5 py-2.5 text-[15px] font-bold text-[#13294B] tabular-nums focus:border-[#13294B] focus:outline-none transition"
+              class="w-full rounded-xl border border-[#7F8FA5] bg-[#F8FAFC] focus:bg-white px-3.5 py-2.5 text-[16px] font-bold text-[#13294B] tabular-nums focus:border-[#13294B] focus:outline-none transition"
             />
           </div>
 
@@ -3020,12 +3107,6 @@
       const bdayCard = document.getElementById('birthdayBannerCard');
       if (bdayCard) {
         bdayCard.addEventListener('click', openBirthdayPerksModal);
-        bdayCard.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openBirthdayPerksModal();
-          }
-        });
       }
 
       // Wallet accordion & inner tabs
@@ -3231,6 +3312,11 @@
             return;
           }
 
+          if (e.target.closest('#a11yContactBtn')) {
+            openContactModal();
+            return;
+          }
+
           const linkedinBtn = e.target.closest('#contactLinkedinBtn');
           if (linkedinBtn) {
             trackEvent('contact_linkedin_clicked');
@@ -3268,7 +3354,24 @@
         });
       }
 
+      const focusBrandOption = (index) => {
+        const options = [...document.querySelectorAll('#brandsDropdownList [role="option"]')];
+        if (!options.length) return;
+        options[Math.max(0, Math.min(index, options.length - 1))].focus();
+      };
+      const openListAndFocus = (e) => {
+        if (e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        if (!state.isDropdownOpen) {
+          state.isDropdownOpen = true;
+          renderDropdown(true);
+        }
+        focusBrandOption(0);
+      };
+      if (searchInput) searchInput.addEventListener('keydown', openListAndFocus);
+
       const allBrandsToggleBtn = document.getElementById('allBrandsToggleBtn');
+      if (allBrandsToggleBtn) allBrandsToggleBtn.addEventListener('keydown', openListAndFocus);
       if (allBrandsToggleBtn) {
         allBrandsToggleBtn.addEventListener('click', () => {
           state.isDropdownOpen = !state.isDropdownOpen;
@@ -3288,7 +3391,32 @@
           state.isDropdownOpen = false;
           if (searchInput) searchInput.value = found.canonical_name;
           recomputeAndRenderUI(true);
+          // Keyboard selection (Enter/Space): keep focus in the search field instead of losing it
+          if (e.detail === 0 && searchInput) searchInput.focus();
           trackEvent('brand_selected', { brand: found.canonical_name });
+        });
+
+        dropdownList.addEventListener('keydown', (e) => {
+          const options = [...dropdownList.querySelectorAll('[role="option"]')];
+          const index = options.indexOf(document.activeElement);
+          if (index < 0) return;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (index === options.length - 1) appendMoreDropdownItems();
+            focusBrandOption(index + 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (index === 0) { if (searchInput) searchInput.focus(); }
+            else focusBrandOption(index - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            focusBrandOption(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            focusBrandOption(options.length - 1);
+          } else if (e.key === 'Escape') {
+            if (searchInput) searchInput.focus();
+          }
         });
 
         dropdownList.addEventListener('scroll', () => {
@@ -3320,6 +3448,9 @@
 
       const footerContactBtn = document.getElementById('footerContactBtn');
       if (footerContactBtn) footerContactBtn.addEventListener('click', openContactModal);
+
+      const footerA11yBtn = document.getElementById('footerA11yBtn');
+      if (footerA11yBtn) footerA11yBtn.addEventListener('click', openAccessibilityStatement);
 
       const footerCreditBtn = document.getElementById('footerCreditBtn');
       if (footerCreditBtn) footerCreditBtn.addEventListener('click', openContactModal);

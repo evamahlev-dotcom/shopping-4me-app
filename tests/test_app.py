@@ -299,7 +299,7 @@ class AppTests(unittest.TestCase):
         header = self.page.locator("header").inner_text()
         self.assertIn("כל ההנחות שלי במקום אחד", header)
         self.assertNotIn("בוחרים חכם", self.page.content())
-        expect(self.page.locator("#appVersionLabel")).to_have_text("v1.4.0")
+        expect(self.page.locator("#appVersionLabel")).to_have_text("v1.4.1")
         self.page.locator("#refreshDataBtn").click()
         expect(self.page.locator("#statusToast")).to_have_text("הנתונים עודכנו")
         body = self.page.locator("body").inner_text()
@@ -356,6 +356,61 @@ class AppTests(unittest.TestCase):
         self.page.wait_for_function("document.getElementById('walletSection').getBoundingClientRect().top >= -1")
         top = self.page.evaluate("document.getElementById('walletSection').getBoundingClientRect().top")
         self.assertLess(top, 500)
+
+    def test_modal_makes_page_inert_and_restores_it(self):
+        self.load()
+        self.page.locator("#footerContactBtn").click()
+        self.assertTrue(self.page.evaluate("document.querySelector('main').inert && document.querySelector('header').inert"))
+        for _ in range(6):
+            self.page.keyboard.press("Tab")
+            self.assertTrue(self.page.evaluate(
+                "document.getElementById('appModalOverlay').contains(document.activeElement) || document.activeElement === document.body"
+            ))
+        self.page.keyboard.press("Escape")
+        self.assertFalse(self.page.evaluate("document.querySelector('main').inert"))
+        expect(self.page.locator("#footerContactBtn")).to_be_focused()
+
+    def test_birthday_banner_is_a_real_button(self):
+        self.load({"vouchers_db_user_profile_v1": json.dumps({"birthDay": 1, "birthMonth": 0, "clubIds": ["club1"]})})
+        self.page.evaluate("state.userProfile.birthMonth = new Date().getMonth() + 1; renderBirthdayBanner()")
+        banner = self.page.locator("#birthdayBannerCard")
+        self.assertEqual(banner.evaluate("el => el.tagName"), "BUTTON")
+        self.assertIn("לפרטים", banner.inner_text())
+        banner.focus()
+        self.page.keyboard.press("Enter")
+        expect(self.page.locator("#appModalTitle")).to_have_text("הטבות יום הולדת פעילות החודש")
+
+    def test_brand_list_keyboard_navigation(self):
+        self.load()
+        search = self.page.locator("#brandSearchInput")
+        search.focus()
+        self.page.keyboard.press("ArrowDown")
+        expect(search).to_have_attribute("aria-expanded", "true")
+        first = self.page.locator("#brandsDropdownList [role=option]").first
+        expect(first).to_be_focused()
+        self.page.keyboard.press("Enter")
+        expect(search).to_be_focused()
+        expect(search).to_have_attribute("aria-expanded", "false")
+        expect(self.page.locator("#selectedBrandWorkspace")).to_be_visible()
+
+    def test_accessibility_statement_and_h1(self):
+        self.load()
+        self.assertEqual(self.page.locator("h1").count(), 1)
+        self.assertIn("Shopping 4 me", self.page.locator("h1").inner_text())
+        self.page.locator("#footerA11yBtn").click()
+        expect(self.page.locator("#appModalTitle")).to_have_text("הצהרת נגישות")
+        self.page.locator("#a11yContactBtn").click()
+        expect(self.page.locator("#appModalTitle")).to_have_text("אפשר ליצור איתי קשר 😊")
+
+    def test_form_fields_do_not_trigger_ios_zoom(self):
+        self.load()
+        # Tests run without Tailwind, so check the size class each field carries (iOS zooms below 16px)
+        self.page.locator("#walletToggleBtn").click()
+        self.page.locator("#walletAccordionAddBtn").click()
+        classes = self.page.evaluate("[...document.querySelectorAll('input:not([type=checkbox]), select')].map(e => e.id + ':' + e.className)")
+        self.assertGreaterEqual(len(classes), 7)
+        for entry in classes:
+            self.assertIn("text-[16px]", entry)
 
 
 if __name__ == "__main__":
