@@ -1046,7 +1046,7 @@
     /* =========================================================================
        1. CONFIGURATION & EMBEDDED REAL SNAPSHOT FALLBACK
        ========================================================================= */
-    const APP_VERSION = 'v1.4.1';
+    const APP_VERSION = 'v1.4.2';
     const SPREADSHEET_ID = '17goHkbhZU8XSf2N9LPw8XuTjak89eLvyB-XswJRedEM';
     const BUYME_SHEET = {
       spreadsheetId: '1nNMdALJiCNQ9d-jyJ96SfZAlM7yroFYzscXRxdqPzrc',
@@ -2664,10 +2664,9 @@
     /* =========================================================================
        8. EVENT BINDINGS & INITIALIZATION
        ========================================================================= */
+    // "ניקוי" clears the search only; the saved provider selection is a lasting preference (like clubs)
     function resetToInitialEmptyState() {
       state.searchQuery = '';
-      state.providerFilters = null;
-      saveProviderFilters(null);
       state.isDropdownOpen = false;
       state.selectedBrandId = null;
       state.lookupVoucherId = '';
@@ -2676,13 +2675,11 @@
       const searchInput = document.getElementById('brandSearchInput');
       if (searchInput) searchInput.value = '';
 
-      const providerDropdown = document.getElementById('providerFilterDropdown');
-      if (providerDropdown) providerDropdown.open = false;
+      const voucherLookupSelect = document.getElementById('voucherLookupSelect');
+      if (voucherLookupSelect) voucherLookupSelect.value = '';
 
-      renderProviderSelection();
-      populateVoucherLookupOptions();
       recomputeAndRenderUI(true);
-      showToast('הבחירות נוקו');
+      showToast('החיפוש נוקה');
     }
 
     function renderWallet() {
