@@ -1,0 +1,54 @@
+name: Check voucher store lists
+
+# Daily check of the public store lists against Brands_Master.
+# It never edits the sheet. It publishes two CSV files on the
+# "sync-data" branch, which the sheet shows with IMPORTDATA:
+#   sync_status.csv     one row per source: OK, or stopped and why
+#   sync_proposals.csv  stores to add or remove, for manual review
+# If any source is stopped, this run is marked as failed so GitHub
+# sends an email.
+
+on:
+  schedule:
+    - cron: "0 4 * * *"   # 06:00 Israel time in winter, 07:00 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-sources
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compare websites with the sheet
+        id: sync
+        continue-on-error: true
+        run: python scripts/sync_sources.py --out sync-output
+
+      - name: Publish results to the sync-data branch
+        if: always()
+        run: |
+          cd sync-output
+          git init -q -b sync-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Store list check $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sync-data
+
+      - name: Fail the run if a source was stopped
+        if: steps.sync.outcome != 'success'
+        run: |
+          echo "::error::One or more sources were stopped. See sync_status.csv on the sync-data branch."
+          exit 1
