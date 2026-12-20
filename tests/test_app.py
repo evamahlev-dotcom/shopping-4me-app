@@ -423,6 +423,42 @@ class AppTests(unittest.TestCase):
         for entry in classes:
             self.assertIn("text-[16px]", entry)
 
+    def test_failed_refresh_keeps_live_data_and_provider_selection(self):
+        self.load()
+        self.page.wait_for_function("state.dataSource === 'live'")
+        self.page.locator("#providerFilterDropdown").evaluate("(el) => el.open = true")
+        self.page.locator("input[data-provider][value='Provider A']").uncheck()
+        stamp = self.page.locator("#syncTimestamp").inner_text()
+        self.offline = True
+        self.page.locator("#refreshDataBtn").click()
+        expect(self.page.locator("#statusToast")).to_have_text("לא ניתן להתחבר כרגע — מוצגים הנתונים האחרונים")
+        self.page.wait_for_function("!document.getElementById('refreshDataBtn').disabled")
+        self.assertEqual(self.page.evaluate("state.dataSource"), "live")
+        self.assertEqual(self.page.evaluate("state.providerFilters"), ["Live-only provider"])
+        self.assertEqual(
+            self.page.locator("input[data-provider]").evaluate_all("els => els.map(e => e.value)"),
+            ["Provider A", "Live-only provider"],
+        )
+        expect(self.page.locator("#syncTimestamp")).to_have_text(stamp)
+
+    def test_birthday_banner_without_clubs_opens_wallet_clubs(self):
+        self.load()
+        self.page.evaluate("state.userProfile.birthMonth = new Date().getMonth() + 1; renderBirthdayBanner()")
+        banner = self.page.locator("#birthdayBannerCard")
+        expect(banner).to_be_visible()
+        expect(self.page.locator("#birthdayBannerTitle")).to_have_text("🎉 החודש חוגגים יום הולדת!")
+        expect(self.page.locator("#birthdayBannerSubtitle")).to_have_text(
+            "אפשר להוסיף מועדונים כדי לראות איזה הטבות מגיעות לי החודש"
+        )
+        banner.click()
+        expect(self.page.locator("#appModalOverlay")).to_be_hidden()
+        expect(self.page.locator("#walletTabClubsPanel")).to_be_visible()
+        self.page.locator("[data-profile-club-id]").click()
+        expect(self.page.locator("#birthdayBannerSubtitle")).to_have_text("הטבות: Club")
+        # No birthday entered: no banner
+        self.page.evaluate("state.userProfile.birthMonth = null; renderBirthdayBanner()")
+        expect(banner).to_be_hidden()
+
 
 if __name__ == "__main__":
     unittest.main()
