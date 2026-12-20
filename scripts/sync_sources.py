@@ -17,6 +17,7 @@ Usage:
 
 import argparse
 import csv
+import difflib
 import html
 import io
 import json
@@ -209,6 +210,60 @@ def site_keys(name):
     return {k for k in keys if k}
 
 
+FILLER_WORDS = {"אנד", "and", "ו", "סניף"}
+
+
+def loose(key):
+    """Key without spaces and filler words, so '4שף' == '4 שף' and
+    'גולף אנד קו' == 'גולף קו'."""
+    return "".join(w for w in key.split() if w not in FILLER_WORDS)
+
+
+class SiteIndex:
+    """Finds which site businesses match a sheet brand.
+
+    Exact key match first. Otherwise a looser match: the same name without
+    spaces, one name being the other plus extra words ('ניין ווסט' and
+    'ניין ווסט NINE WEST', 'עמינח' and 'עמינח סנטר'), or a near-identical
+    spelling ('צ'ארלס' and 'צ'רלס').
+
+    The looser match is only used to keep a brand that is already marked,
+    never to propose adding one, because it can also pair different
+    businesses ('קסטרו' and 'קסטרו ילדים')."""
+
+    def __init__(self, businesses):
+        self.exact = {}
+        self.loose = {}
+        for biz in businesses:
+            for k in site_keys(biz["name"]):
+                self.exact.setdefault(k, []).append(biz)
+                self.loose.setdefault(loose(k), []).append(biz)
+
+    def find(self, bkeys, loose_match=True):
+        hits = [b for k in bkeys for b in self.exact.get(k, [])]
+        if hits or not loose_match:
+            return hits
+        for k in bkeys:
+            lk = loose(k)
+            if len(lk) < 3:
+                continue
+            hits += self.loose.get(lk, [])
+            for sk, bizs in self.exact.items():
+                if (sk.startswith(k + " ") or k.startswith(sk + " ")) and min(len(sk), len(k)) >= 4:
+                    hits += bizs
+            if hits:
+                return hits
+            if len(lk) >= 5:
+                n = len(k.split())
+                for sk, bizs in self.exact.items():
+                    # compare with the same number of leading words, so a
+                    # misspelled name followed by a city still matches
+                    slk = loose(" ".join(sk.split()[:n]))
+                    if abs(len(slk) - len(lk)) <= 2 and difflib.SequenceMatcher(None, lk, slk).ratio() >= 0.85:
+                        hits += bizs
+        return hits
+
+
 def brand_keys(row):
     names = [row.get("canonical_name", "")] + row.get("aliases", "").split(",")
     keys = set()
@@ -230,10 +285,8 @@ def load_brands(path=None):
 def check_source(src, businesses, brands):
     """Return (ok, reason, stats)."""
     marked = [b for b in brands if b.get(src["column"]) == "TRUE"]
-    site_index = set()
-    for biz in businesses:
-        site_index |= site_keys(biz["name"])
-    found = sum(1 for b in marked if brand_keys(b) & site_index)
+    index = SiteIndex(businesses)
+    found = sum(1 for b in marked if index.find(brand_keys(b)))
     ratio = found / len(marked) if marked else 1.0
     stats = {"on_site": len(businesses), "marked_in_sheet": len(marked),
              "marked_found_on_site": found, "found_ratio": round(ratio, 2)}
@@ -247,18 +300,15 @@ def check_source(src, businesses, brands):
 
 def proposals_for(src, businesses, brands):
     col, online_col = src["column"], src["online_column"]
-    by_key = {}
-    for biz in businesses:
-        for k in site_keys(biz["name"]):
-            by_key.setdefault(k, biz)
+    index = SiteIndex(businesses)
     matched_site = set()
     rows = []
     for b in brands:
-        hits = [by_key[k] for k in brand_keys(b) if k in by_key]
+        in_sheet = b.get(col) == "TRUE"
+        hits = index.find(brand_keys(b), loose_match=in_sheet)
         on_site = bool(hits)
         for h in hits:
             matched_site.add(h["name"])
-        in_sheet = b.get(col) == "TRUE"
         base = {"source": src["label"], "column": col, "brand_id": b["brand_id"],
                 "brand_name": b["canonical_name"]}
         if in_sheet and not on_site:

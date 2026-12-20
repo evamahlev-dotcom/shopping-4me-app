@@ -105,5 +105,33 @@ class ProposalTests(unittest.TestCase):
         })
 
 
+class LooseMatchTests(unittest.TestCase):
+    def found(self, brand_name, site_name):
+        index = s.SiteIndex([{"name": site_name, "online": False}])
+        return bool(index.find(s.brand_keys({"canonical_name": brand_name, "aliases": ""})))
+
+    def test_spelling_variants_match(self):
+        self.assertTrue(self.found("ניין ווסט", "ניין ווסט NINE WEST"))
+        self.assertTrue(self.found("4שף", "4 שף"))
+        self.assertTrue(self.found("גולף אנד קו", "גולף קו (Golf & Co)"))
+        self.assertTrue(self.found("עמינח", "עמינח סנטר (Aminach Center)"))
+        self.assertTrue(self.found("צ'ארלס אנד קית'", "צ'רלס אנד קית' (Charles and Keith)"))
+        self.assertTrue(self.found("מליסנדה", "מלינסדה עכו"))
+        self.assertTrue(self.found("גלידה פינגוין", "גלידה פינגוין רעננה"))
+
+    def test_loose_match_never_proposes_an_add(self):
+        brands = [brand("b1", "קסטרו ילדים"), brand("b2", "נעמן", htz_gift="TRUE")]
+        site = [{"name": "קסטרו", "online": False}, {"name": "נעמן סניף חיפה", "online": False}]
+        rows = s.proposals_for(SRC, site, brands)
+        self.assertFalse([r for r in rows if r["change"] == "להוסיף"])
+        self.assertFalse([r for r in rows if r["change"] == "להסיר"])
+
+    def test_different_businesses_do_not_match(self):
+        self.assertFalse(self.found("טאיזו", "קפה נאפו"))
+        self.assertFalse(self.found("מקס ברנר", "מילקה בר"))
+        self.assertFalse(self.found("KFC", "BBB"))
+        self.assertFalse(self.found("בלאגו", "אל מאגו"))
+
+
 if __name__ == "__main__":
     unittest.main()
