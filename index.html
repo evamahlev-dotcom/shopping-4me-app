@@ -121,6 +121,16 @@
     }
 
     /* Compact Shopping 4 me Logo Lockup */
+    .hero-heading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
     .hero-logo-lockup {
       display: inline-flex;
       flex-direction: row;
@@ -128,7 +138,6 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      margin: 0 auto;
     }
 
     .hero-logo-bags {
@@ -138,16 +147,6 @@
       filter: drop-shadow(0 2px 6px rgba(19, 41, 75, 0.22));
     }
 
-    .hero-logo-text-stack {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: center;
-      margin: 5px 0 0;
-      font-size: inherit;
-      font-weight: inherit;
-    }
-
     .hero-logo-title {
       font-family: 'Pacifico', cursive;
       font-weight: 400;
@@ -155,18 +154,19 @@
       line-height: 1.15;
       word-spacing: -2px;
       color: #FFFFFF;
-      margin-bottom: 4px;
       white-space: nowrap;
       text-align: center;
       text-shadow: 0 2px 8px rgba(19, 41, 75, 0.2);
       display: block;
+      /* Pacifico sits high in its line box; nudge it to the bags' optical center */
+      padding-top: 4px;
     }
 
     .hero-logo-subtitle {
       font-family: 'Rubik', system-ui, sans-serif;
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 500;
-      line-height: 1.15;
+      line-height: 1.2;
       letter-spacing: 0.04em;
       color: rgba(255, 255, 255, 0.92);
       white-space: nowrap;
@@ -265,6 +265,12 @@
       transition: transform 0.14s ease, filter 0.16s ease, opacity 0.16s ease;
     }
 
+    /* Compact pill: hugs its label (used for "לפרטים") */
+    .btn-action-compact {
+      min-width: 0;
+      padding: 0 14px;
+    }
+
     .btn-action-full {
       width: 100%;
       min-width: 0;
@@ -296,7 +302,8 @@
     }
 
     .nav-tab {
-      padding: 7px 6px;
+      height: 36px;
+      padding: 0 6px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 600;
@@ -447,35 +454,34 @@
 
     <div class="max-w-[480px] mx-auto relative z-10 text-center">
       <!-- Compact Shopping 4 me Logo Lockup -->
-      <div class="hero-logo-lockup">
-        <svg class="hero-logo-bags" viewBox="0 0 38 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path
-            d="M11.5 14V9.5C11.5 6.2 14.2 3.8 17.5 3.8C20.8 3.8 23.5 6.2 23.5 9.5V12.5"
-            stroke="rgba(255, 255, 255, 0.72)"
-            stroke-width="2.4"
-            stroke-linecap="round"
-          />
-          <path
-            d="M27.5 11.5L10.5 14.2C8.3 14.55 6.8 16.4 6.8 18.6V40.2C6.8 42.4 8.6 43.9 10.8 43.4L24.5 40.3"
-            stroke="rgba(255, 255, 255, 0.72)"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M32.5 14.5L16.2 17.4C14.1 17.78 12.6 19.6 12.6 21.8V42.8C12.6 45 14.4 46.5 16.6 46L31.5 42.6"
-            stroke="#FFFFFF"
-            stroke-width="2.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-
-        <h1 class="hero-logo-text-stack">
+      <h1 class="hero-heading">
+        <span class="hero-logo-lockup">
+          <svg class="hero-logo-bags" viewBox="0 0 38 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path
+              d="M11.5 14V9.5C11.5 6.2 14.2 3.8 17.5 3.8C20.8 3.8 23.5 6.2 23.5 9.5V12.5"
+              stroke="rgba(255, 255, 255, 0.72)"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M27.5 11.5L10.5 14.2C8.3 14.55 6.8 16.4 6.8 18.6V40.2C6.8 42.4 8.6 43.9 10.8 43.4L24.5 40.3"
+              stroke="rgba(255, 255, 255, 0.72)"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M32.5 14.5L16.2 17.4C14.1 17.78 12.6 19.6 12.6 21.8V42.8C12.6 45 14.4 46.5 16.6 46L31.5 42.6"
+              stroke="#FFFFFF"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
           <span class="hero-logo-title" dir="ltr">Shopping 4 me</span>
-          <span class="hero-logo-subtitle" dir="rtl">כל ההנחות שלי במקום אחד</span>
-        </h1>
-      </div>
+        </span>
+        <span class="hero-logo-subtitle" dir="rtl">כל ההנחות שלי במקום אחד</span>
+      </h1>
     </div>
   </header>
 
@@ -522,7 +528,7 @@
           </span>
         </span>
 
-        <span class="btn-action shrink-0">
+        <span class="btn-action btn-action-compact shrink-0">
           לפרטים
         </span>
       </span>
@@ -1046,7 +1052,7 @@
     /* =========================================================================
        1. CONFIGURATION & EMBEDDED REAL SNAPSHOT FALLBACK
        ========================================================================= */
-    const APP_VERSION = 'v1.4.1';
+    const APP_VERSION = 'v1.4.2';
     const SPREADSHEET_ID = '17goHkbhZU8XSf2N9LPw8XuTjak89eLvyB-XswJRedEM';
     const BUYME_SHEET = {
       spreadsheetId: '1nNMdALJiCNQ9d-jyJ96SfZAlM7yroFYzscXRxdqPzrc',
@@ -1809,6 +1815,15 @@
           showToast('הנתונים עודכנו');
         }
       } catch (err) {
+        if (state.dataSource === 'live') {
+          // A failed refresh keeps the last live data. Swapping in the older embedded snapshot here
+          // would drop providers that only exist live and make the saved provider selection look reset.
+          console.warn('Refresh failed, keeping the last live data:', err);
+          if (isManualRefresh) {
+            showToast('לא ניתן להתחבר כרגע — מוצגים הנתונים האחרונים');
+          }
+          return;
+        }
         console.warn('Falling back to embedded snapshot:', err);
         state.vouchers = FALLBACK_VOUCHERS.map(v => ({ ...v }));
         state.brands = FALLBACK_BRANDS.map(b => ({ ...b }));
@@ -1918,9 +1933,12 @@
       return matched;
     }
 
+    function isBirthdayMonth() {
+      return state.userProfile.birthMonth === new Date().getMonth() + 1;
+    }
+
     function getActiveBirthdayClubs() {
-      const currentMonth = new Date().getMonth() + 1;
-      if (state.userProfile.birthMonth !== currentMonth) return [];
+      if (!isBirthdayMonth()) return [];
       if (!state.userProfile.clubIds.length) return [];
       const selectedSet = new Set(state.userProfile.clubIds);
       return state.clubs.filter(club => selectedSet.has(club.club_id));
@@ -2066,15 +2084,20 @@
       const subtitleEl = document.getElementById('birthdayBannerSubtitle');
       if (!bannerCard || !titleEl || !subtitleEl) return;
 
-      const activeThisMonth = getActiveBirthdayClubs();
-
-      if (activeThisMonth.length === 0) {
+      // Shown only when a birthday was entered and this is the birthday month
+      if (!isBirthdayMonth()) {
         bannerCard.classList.add('hidden');
         return;
       }
 
       bannerCard.classList.remove('hidden');
       titleEl.textContent = '🎉 החודש חוגגים יום הולדת!';
+
+      const activeThisMonth = getActiveBirthdayClubs();
+      if (activeThisMonth.length === 0) {
+        subtitleEl.textContent = 'אפשר להוסיף מועדונים כדי לראות איזה הטבות מגיעות לי החודש';
+        return;
+      }
 
       const clubNames = activeThisMonth
         .map(club => getDisplayClubShortName(club.club_name))
@@ -2280,7 +2303,7 @@
               <button
                 type="button"
                 data-club-id="${escapeHtml(club.club_id)}"
-                class="btn-action shrink-0"
+                class="btn-action btn-action-compact shrink-0"
               >
                 לפרטים
               </button>
@@ -2664,10 +2687,9 @@
     /* =========================================================================
        8. EVENT BINDINGS & INITIALIZATION
        ========================================================================= */
+    // "ניקוי" clears the search only; the saved provider selection is a lasting preference (like clubs)
     function resetToInitialEmptyState() {
       state.searchQuery = '';
-      state.providerFilters = null;
-      saveProviderFilters(null);
       state.isDropdownOpen = false;
       state.selectedBrandId = null;
       state.lookupVoucherId = '';
@@ -2676,13 +2698,11 @@
       const searchInput = document.getElementById('brandSearchInput');
       if (searchInput) searchInput.value = '';
 
-      const providerDropdown = document.getElementById('providerFilterDropdown');
-      if (providerDropdown) providerDropdown.open = false;
+      const voucherLookupSelect = document.getElementById('voucherLookupSelect');
+      if (voucherLookupSelect) voucherLookupSelect.value = '';
 
-      renderProviderSelection();
-      populateVoucherLookupOptions();
       recomputeAndRenderUI(true);
-      showToast('הבחירות נוקו');
+      showToast('החיפוש נוקה');
     }
 
     function renderWallet() {
@@ -3106,7 +3126,21 @@
 
       const bdayCard = document.getElementById('birthdayBannerCard');
       if (bdayCard) {
-        bdayCard.addEventListener('click', openBirthdayPerksModal);
+        bdayCard.addEventListener('click', () => {
+          if (getActiveBirthdayClubs().length > 0) {
+            openBirthdayPerksModal();
+            return;
+          }
+          // No clubs yet: open the wallet on the clubs tab so they can be picked right away
+          state.isWalletOpen = true;
+          state.walletActiveTab = 'clubs';
+          renderWallet();
+          const walletSection = document.getElementById('walletSection');
+          const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          walletSection.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+          document.getElementById('walletTabClubsBtn').focus({ preventScroll: true });
+          trackEvent('birthday_banner_add_clubs');
+        });
       }
 
       // Wallet accordion & inner tabs
