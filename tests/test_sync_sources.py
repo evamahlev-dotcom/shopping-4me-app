@@ -13,7 +13,7 @@ FIX = ROOT / "tests" / "fixtures"
 
 def brand(bid, name, aliases="", **cols):
     row = {"brand_id": bid, "canonical_name": name, "aliases": aliases}
-    row.update({c: "FALSE" for c in ("htz_gift", "htz_online", "hever_30")})
+    row.update({c: "FALSE" for c in ("htz_gift", "htz_online", "hever_30", "hever_20")})
     row.update(cols)
     return row
 

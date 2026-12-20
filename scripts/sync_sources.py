@@ -92,13 +92,35 @@ SOURCES = [
         "online_column": None,
         "min_count": 40,
     },
+    {
+        # Hever honors the same stores at 20% and 30%, so the 20% column
+        # is checked against the same list.
+        "id": "hever_20",
+        "label": "חבר 20% (אותה רשימה כמו 30%)",
+        "url": None,  # filled from hever_30 below
+        "parser": "atudaim",
+        "column": "hever_20",
+        "online_column": None,
+        "min_count": 40,
+    },
 ]
+SOURCES[-1]["url"] = SOURCES[-2]["url"]
 MIN_KNOWN_RATIO = 0.5
 
 
 # ---------- fetching ----------
 
+_PAGE_CACHE = {}
+
+
 def fetch(url, attempts=3):
+    if url in _PAGE_CACHE:
+        return _PAGE_CACHE[url]
+    _PAGE_CACHE[url] = _fetch(url, attempts)
+    return _PAGE_CACHE[url]
+
+
+def _fetch(url, attempts):
     last = None
     for i in range(attempts):
         try:
