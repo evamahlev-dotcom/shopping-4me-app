@@ -497,6 +497,7 @@
         <span id="syncTimestamp" class="text-[11.5px] font-semibold text-[#13294B] tabular-nums" dir="ltr">
           —
         </span>
+        <span id="syncNotice" role="status" class="hidden basis-full text-[12px] font-medium text-[#475569] leading-relaxed"></span>
       </div>
 
       <button
@@ -1052,7 +1053,7 @@
     /* =========================================================================
        1. CONFIGURATION & EMBEDDED REAL SNAPSHOT FALLBACK
        ========================================================================= */
-    const APP_VERSION = 'v1.4.2';
+    const APP_VERSION = 'v1.4.3';
     const SPREADSHEET_ID = '17goHkbhZU8XSf2N9LPw8XuTjak89eLvyB-XswJRedEM';
     const BUYME_SHEET = {
       spreadsheetId: '1nNMdALJiCNQ9d-jyJ96SfZAlM7yroFYzscXRxdqPzrc',
@@ -1073,6 +1074,7 @@
     const WALLET_STORAGE_KEY = 'vouchers_db_my_wallet_v3';
     const USER_PROFILE_STORAGE_KEY = 'vouchers_db_user_profile_v1';
     const PROVIDER_FILTERS_STORAGE_KEY = 'vouchers_db_provider_filters_v1';
+    const SHEET_CACHE_STORAGE_KEY = 'vouchers_db_sheet_cache_v1';
     const CUSTOM_VOUCHER_VALUE = '__custom__';
     const GENERAL_CATEGORY = 'כללי';
     const ALL_CATEGORIES = 'הכל';
@@ -1214,6 +1216,38 @@
         console.warn('Unable to read provider filters from localStorage:', err);
       }
       return null;
+    }
+
+    /** Last full data set that loaded successfully on this device, or null. */
+    function loadSheetCache() {
+      try {
+        const cache = JSON.parse(localStorage.getItem(SHEET_CACHE_STORAGE_KEY));
+        if (!cache) return null;
+        const savedAt = new Date(cache.savedAt);
+        const isValid = !Number.isNaN(savedAt.getTime()) &&
+          [cache.vouchers, cache.brands, cache.clubs, cache.buymeBrands].every(Array.isArray) &&
+          cache.vouchers.length > 0 && cache.vouchers.every(v => v && v.voucher_id && v.voucher_name) &&
+          cache.brands.length > 0 && cache.brands.every(b => b && b.brand_id && b.canonical_name) &&
+          cache.clubs.every(c => c && c.club_name) &&
+          cache.buymeBrands.every(b => b && b.canonical_name && Array.isArray(b.urls));
+        return isValid ? { ...cache, savedAt } : null;
+      } catch (err) {
+        console.warn('Unable to read cached data from localStorage:', err);
+        return null;
+      }
+    }
+
+    function saveSheetCache({ savedAt, vouchers, brands, clubs, buymeBrands }) {
+      try {
+        // Unset voucher flags are most of the payload, and a missing flag reads the same as false.
+        const omitFalse = (key, value) => (value === false ? undefined : value);
+        localStorage.setItem(
+          SHEET_CACHE_STORAGE_KEY,
+          JSON.stringify({ savedAt: savedAt.toISOString(), vouchers, brands, clubs, buymeBrands }, omitFalse)
+        );
+      } catch (err) {
+        console.warn('Unable to cache data in localStorage:', err);
+      }
     }
 
     function saveProviderFilters(filters) {
@@ -1379,7 +1413,8 @@
       clubs: FALLBACK_CLUBS.map(c => ({ ...c })),
       buymeBrands: [],
       buymeStatus: 'loading',
-      dataSource: 'loading', // 'loading' | 'live' | 'offline'
+      dataSource: 'loading', // 'loading' | 'live' | 'cached' (last visit) | 'offline' (embedded snapshot)
+      syncFailed: false,
       lastSyncAt: null,
       providerFilters: loadProviderFilters(),
       searchQuery: '',
@@ -1788,6 +1823,7 @@
       const buymeRequest = fetchSheetWithFallback('BuyMe', BUYME_SHEET)
         .then(normalizeBuymeBrands)
         .then(rows => ({ rows }), error => ({ error }));
+      let liveData = null;
 
       try {
         const [vouchersRes, brandsRes, clubsRes] = await Promise.all([
@@ -1805,35 +1841,48 @@
           throw new Error('Empty live sheet response');
         }
 
-        state.vouchers = parsedVouchers;
-        state.brands = parsedBrands;
-        state.clubs = parsedClubs.length ? parsedClubs : FALLBACK_CLUBS;
+        liveData = {
+          savedAt: new Date(),
+          vouchers: parsedVouchers,
+          brands: parsedBrands,
+          clubs: parsedClubs.length ? parsedClubs : FALLBACK_CLUBS
+        };
+        state.vouchers = liveData.vouchers;
+        state.brands = liveData.brands;
+        state.clubs = liveData.clubs;
         state.dataSource = 'live';
-        state.lastSyncAt = new Date();
+        state.syncFailed = false;
+        state.lastSyncAt = liveData.savedAt;
+
+        // Show the brands now instead of holding them back until BuyMe answers.
+        applyBuymeData();
+        renderAllData();
 
         if (isManualRefresh) {
           showToast('הנתונים עודכנו');
         }
       } catch (err) {
-        if (state.dataSource === 'live') {
-          // A failed refresh keeps the last live data. Swapping in the older embedded snapshot here
+        state.syncFailed = true;
+        if (state.dataSource === 'live' || state.dataSource === 'cached') {
+          // A failed refresh keeps the last full data. Swapping in the older embedded snapshot here
           // would drop providers that only exist live and make the saved provider selection look reset.
-          console.warn('Refresh failed, keeping the last live data:', err);
+          console.warn('Refresh failed, keeping the last full data:', err);
           if (isManualRefresh) {
             showToast('לא ניתן להתחבר כרגע — מוצגים הנתונים האחרונים');
           }
-          return;
-        }
-        console.warn('Falling back to embedded snapshot:', err);
-        state.vouchers = FALLBACK_VOUCHERS.map(v => ({ ...v }));
-        state.brands = FALLBACK_BRANDS.map(b => ({ ...b }));
-        state.clubs = FALLBACK_CLUBS.map(c => ({ ...c }));
-        state.dataSource = 'offline';
-        state.lastSyncAt = new Date();
+        } else {
+          console.warn('Falling back to embedded snapshot:', err);
+          state.vouchers = FALLBACK_VOUCHERS.map(v => ({ ...v }));
+          state.brands = FALLBACK_BRANDS.map(b => ({ ...b }));
+          state.clubs = FALLBACK_CLUBS.map(c => ({ ...c }));
+          state.dataSource = 'offline';
 
-        if (isManualRefresh) {
-          showToast('לא ניתן להתחבר כרגע — מוצגים נתונים שמורים');
+          if (isManualRefresh) {
+            showToast('לא ניתן להתחבר כרגע — מוצגת רשימה חלקית');
+          }
         }
+        // Say so right away, BuyMe may still be loading.
+        renderSyncStatus();
       } finally {
         const buymeResult = await buymeRequest;
         if (buymeResult.error) {
@@ -1843,19 +1892,44 @@
           state.buymeBrands = buymeResult.rows;
           state.buymeStatus = 'live';
         }
-        state.vouchers = [...state.vouchers.filter(v => v.voucher_id !== 'buyme'), { ...BUYME_VOUCHER }];
-        state.brands = mergeBuymeBrands(state.brands, state.buymeBrands, {
-          useSnapshot: state.dataSource === 'offline' && state.buymeStatus === 'unavailable'
-        });
+        applyBuymeData();
+        if (liveData) {
+          saveSheetCache({ ...liveData, buymeBrands: state.buymeBrands });
+        }
         refreshBtn.disabled = false;
         refreshIcon.classList.remove('spinning');
-        populateProviderDropdown();
-        renderSyncStatus();
-        renderWallet();
-        renderBirthdayBanner();
-        populateVoucherLookupOptions();
-        recomputeAndRenderUI();
+        renderAllData();
       }
+    }
+
+    function applyBuymeData() {
+      state.vouchers = [...state.vouchers.filter(v => v.voucher_id !== 'buyme'), { ...BUYME_VOUCHER }];
+      state.brands = mergeBuymeBrands(state.brands, state.buymeBrands, {
+        useSnapshot: state.dataSource === 'offline' && state.buymeStatus === 'unavailable'
+      });
+    }
+
+    function renderAllData() {
+      populateProviderDropdown();
+      renderSyncStatus();
+      renderWallet();
+      renderBirthdayBanner();
+      populateVoucherLookupOptions();
+      recomputeAndRenderUI();
+    }
+
+    /** Starts from the last visit's full data, so the short embedded snapshot is only for a first visit. */
+    function restoreSheetCache() {
+      const cache = loadSheetCache();
+      if (!cache) return;
+      state.vouchers = cache.vouchers;
+      state.brands = cache.brands;
+      state.clubs = cache.clubs;
+      state.buymeBrands = cache.buymeBrands;
+      state.buymeStatus = 'cached';
+      state.dataSource = 'cached';
+      state.lastSyncAt = cache.savedAt;
+      applyBuymeData();
     }
 
     /* =========================================================================
@@ -2058,6 +2132,18 @@
 
       statusTitle.textContent = 'תאריך עדכון אחרון:';
       timestampEl.textContent = formatTimestamp(state.lastSyncAt);
+
+      let notice = '';
+      if (state.dataSource === 'loading') {
+        notice = 'הנתונים בטעינה — מוצגת בינתיים רשימה חלקית';
+      } else if (state.dataSource === 'offline') {
+        notice = 'לא ניתן להתחבר כרגע — מוצגת רשימה חלקית בלבד. אפשר לנסות שוב עם כפתור הרענון';
+      } else if (state.syncFailed) {
+        notice = 'לא ניתן להתחבר כרגע — מוצגים הנתונים מהעדכון האחרון, וייתכן שחלקם השתנו';
+      }
+      const noticeEl = document.getElementById('syncNotice');
+      noticeEl.textContent = notice;
+      noticeEl.classList.toggle('hidden', !notice);
     }
 
     function renderStats() {
@@ -3518,14 +3604,10 @@
       });
     }
 
-    // Show the snapshot immediately while live sources load.
+    // Show the last visit's data (or the snapshot on a first visit) while live sources load.
     document.getElementById('appVersionLabel').textContent = APP_VERSION;
-    populateProviderDropdown();
-    populateVoucherLookupOptions();
-    renderSyncStatus();
-    renderWallet();
-    renderBirthdayBanner();
-    recomputeAndRenderUI();
+    restoreSheetCache();
+    renderAllData();
     bindEventListeners();
     loadAllSheetData(false);
   </script>
