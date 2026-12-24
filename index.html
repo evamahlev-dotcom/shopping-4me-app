@@ -2139,7 +2139,7 @@
       } else if (state.dataSource === 'offline') {
         notice = 'לא ניתן להתחבר כרגע — מוצגת רשימה חלקית בלבד. אפשר לנסות שוב עם כפתור הרענון';
       } else if (state.syncFailed) {
-        notice = 'לא ניתן להתחבר כרגע — מוצגים הנתונים מהעדכון האחרון, וייתכן שחלקם השתנו';
+        notice = 'לא ניתן להתחבר כרגע, הנתונים המוצגים הינם מהעדכון האחרון';
       }
       const noticeEl = document.getElementById('syncNotice');
       noticeEl.textContent = notice;

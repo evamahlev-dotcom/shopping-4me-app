@@ -450,7 +450,7 @@ class AppTests(unittest.TestCase):
             ["Provider A", "Live-only provider"],
         )
         expect(self.page.locator("#syncTimestamp")).to_have_text(stamp)
-        expect(self.page.locator("#syncNotice")).to_contain_text("מוצגים הנתונים מהעדכון האחרון")
+        expect(self.page.locator("#syncNotice")).to_have_text("לא ניתן להתחבר כרגע, הנתונים המוצגים הינם מהעדכון האחרון")
         self.offline = False
         self.page.locator("#refreshDataBtn").click()
         expect(self.page.locator("#syncNotice")).to_be_hidden()
@@ -475,7 +475,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("state.dataSource"), "cached")
         self.assertEqual(self.page.evaluate(snapshot), before)
         expect(self.page.locator("#syncTimestamp")).to_have_text(stamp)
-        expect(self.page.locator("#syncNotice")).to_contain_text("מוצגים הנתונים מהעדכון האחרון")
+        expect(self.page.locator("#syncNotice")).to_have_text("לא ניתן להתחבר כרגע, הנתונים המוצגים הינם מהעדכון האחרון")
         self.offline = False
         self.page.locator("#refreshDataBtn").click()
         self.page.wait_for_function("state.dataSource === 'live'")
