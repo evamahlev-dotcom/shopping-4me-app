@@ -14,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 
 HTML = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
 FILTER_KEY = "vouchers_db_provider_filters_v1"
+CACHE_KEY = "vouchers_db_sheet_cache_v1"
 
 
 def gviz(records):
@@ -64,6 +65,8 @@ class AppTests(unittest.TestCase):
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.offline = False
         self.jsonp_only = False
+        self.held = []  # sheets ("BuyMe" or a tab name) whose requests stay unanswered
+        self.held_routes = []
         self.page.route("**/*", self.route)
         self.page.add_init_script("""
             window.events = [];
@@ -71,6 +74,8 @@ class AppTests(unittest.TestCase):
         """)
 
     def tearDown(self):
+        for route in self.held_routes:
+            route.abort()
         self.context.close()
         self.assertEqual(self.errors, [])
 
@@ -83,6 +88,9 @@ class AppTests(unittest.TestCase):
         elif url.hostname == "docs.google.com" and not self.offline:
             query = parse_qs(url.query)
             sheet = query.get("sheet", ["BuyMe"])[0]
+            if sheet in self.held:
+                self.held_routes.append(route)
+                return
             callback = re.search(r"responseHandler:([^;]+)", query["tqx"][0])
             if self.jsonp_only and not callback:
                 route.abort()
@@ -292,7 +300,9 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("state.providerFilters"), ["Live-only provider"])
         self.assertEqual(self.page.evaluate("state.walletCards[0].balance"), 500)
         expect(self.page.locator("#syncStatusTitle")).to_have_text("תאריך עדכון אחרון:")
-        expect(self.page.locator("#syncTimestamp")).to_have_text(re.compile(r"\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}:\d{2}"))
+        # The embedded snapshot is not an update, so no update date is claimed
+        expect(self.page.locator("#syncTimestamp")).to_have_text("—")
+        expect(self.page.locator("#syncNotice")).to_contain_text("מוצגת רשימה חלקית בלבד")
         self.assertGreater(self.page.evaluate("state.cachedFilteredBrands.length"), 0)
 
     def test_jsonp_sync_and_invalid_saved_preferences(self):
@@ -310,7 +320,7 @@ class AppTests(unittest.TestCase):
         header = self.page.locator("header").inner_text()
         self.assertIn("כל ההנחות שלי במקום אחד", header)
         self.assertNotIn("בוחרים חכם", self.page.content())
-        expect(self.page.locator("#appVersionLabel")).to_have_text("v1.4.2")
+        expect(self.page.locator("#appVersionLabel")).to_have_text("v1.4.3")
         self.page.locator("#refreshDataBtn").click()
         expect(self.page.locator("#statusToast")).to_have_text("הנתונים עודכנו")
         body = self.page.locator("body").inner_text()
@@ -440,6 +450,86 @@ class AppTests(unittest.TestCase):
             ["Provider A", "Live-only provider"],
         )
         expect(self.page.locator("#syncTimestamp")).to_have_text(stamp)
+        expect(self.page.locator("#syncNotice")).to_have_text("לא ניתן להתחבר כרגע, הנתונים המוצגים הינם מהעדכון האחרון")
+        self.offline = False
+        self.page.locator("#refreshDataBtn").click()
+        expect(self.page.locator("#syncNotice")).to_be_hidden()
+
+    def test_offline_return_visit_shows_last_full_data(self):
+        self.load({
+            FILTER_KEY: json.dumps(["Live-only provider"]),
+            "vouchers_db_my_wallet_v3": json.dumps([
+                {"id": 5, "voucherId": "buyme", "name": "BuyMe", "balance": 500, "isLinked": True},
+            ]),
+        })
+        expect(self.page.locator("#syncNotice")).to_be_hidden()
+        stamp = self.page.locator("#syncTimestamp").inner_text()
+        snapshot = """JSON.stringify({
+            vouchers: state.vouchers, clubs: state.clubs, wallet: state.walletCards, filters: state.providerFilters,
+            shown: state.cachedFilteredBrands.map(r => [r.brand.brand_id, r.maxDiscount, r.brand.buyme, r.brand.buyme_options.map(o => o.urls)]),
+        })"""
+        before = self.page.evaluate(snapshot)
+        self.offline = True
+        self.page.reload()
+        self.page.wait_for_function("!document.getElementById('refreshDataBtn').disabled")
+        self.assertEqual(self.page.evaluate("state.dataSource"), "cached")
+        self.assertEqual(self.page.evaluate(snapshot), before)
+        expect(self.page.locator("#syncTimestamp")).to_have_text(stamp)
+        expect(self.page.locator("#syncNotice")).to_have_text("לא ניתן להתחבר כרגע, הנתונים המוצגים הינם מהעדכון האחרון")
+        self.offline = False
+        self.page.locator("#refreshDataBtn").click()
+        self.page.wait_for_function("state.dataSource === 'live'")
+        expect(self.page.locator("#syncNotice")).to_be_hidden()
+
+    def test_live_data_replaces_cached_data(self):
+        self.load()
+        self.page.evaluate(f"""
+            const cache = JSON.parse(localStorage.getItem('{CACHE_KEY}'));
+            cache.brands.push({{...cache.brands[0], brand_id: 'gone', canonical_name: 'Gone'}});
+            cache.savedAt = '2020-01-01T00:00:00.000Z';
+            localStorage.setItem('{CACHE_KEY}', JSON.stringify(cache));
+        """)
+        self.held = list(SHEETS)
+        self.page.reload()
+        self.assertTrue(self.page.evaluate("state.brands.some(b => b.brand_id === 'gone')"))
+        expect(self.page.locator("#syncTimestamp")).to_contain_text("2020")
+        self.held = []
+        self.page.reload()
+        self.page.wait_for_function("!document.getElementById('refreshDataBtn').disabled")
+        self.assertFalse(self.page.evaluate("state.brands.some(b => b.brand_id === 'gone')"))
+        self.assertNotIn("Gone", self.page.evaluate(f"localStorage.getItem('{CACHE_KEY}')"))
+
+    def test_first_visit_loading_notice_and_slow_buyme(self):
+        self.held = list(SHEETS)
+        self.page.goto("http://app.test")
+        expect(self.page.locator("#syncNotice")).to_have_text("הנתונים בטעינה — מוצגת בינתיים רשימה חלקית")
+        self.held = ["BuyMe"]
+        self.page.reload()
+        # Brands and providers appear although BuyMe has not answered
+        expect(self.page.locator("input[data-provider][value='Live-only provider']")).to_have_count(1)
+        expect(self.page.locator("#syncNotice")).to_be_hidden()
+        self.assertTrue(self.page.locator("#refreshDataBtn").is_disabled())
+
+    def test_broken_or_full_storage_does_not_block_live_data(self):
+        for broken in ["{broken", "null", "[]", '{"savedAt":"x"}',
+                       '{"savedAt":"2026-01-01","vouchers":[null],"brands":[{}],"clubs":[],"buymeBrands":[]}']:
+            self.load()  # wait for the load to finish, so it can't overwrite the broken value
+            self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [CACHE_KEY, broken])
+            self.offline = True
+            self.page.reload()
+            self.page.wait_for_function("!document.getElementById('refreshDataBtn').disabled")
+            self.assertEqual(self.page.evaluate("state.dataSource"), "offline")
+            self.offline = False
+        self.page.add_init_script(f"""
+            const setItem = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (key, value) {{
+                if (key === '{CACHE_KEY}') throw new DOMException('full', 'QuotaExceededError');
+                return setItem.call(this, key, value);
+            }};
+        """)
+        self.load()
+        self.assertEqual(self.page.evaluate("state.dataSource"), "live")
+        expect(self.page.locator("#statVouchersCount")).to_have_text("2")
 
     def test_birthday_banner_without_clubs_opens_wallet_clubs(self):
         self.load()
