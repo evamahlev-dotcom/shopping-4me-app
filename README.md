@@ -70,7 +70,7 @@ A live, mobile-first Hebrew web app that answers one question before a purchase:
 - **הבדיקה היומית:** `scripts/sync_sources.py`, מופעל ב-GitHub Actions.
 - **בדיקות:** בדיקות דפדפן עם Playwright ובדיקות יחידה, בתיקייה `tests`.
 
-הקוד נכתב בעזרת כלי AI (GitHub Copilot ו-Claude Code). Jonathan Gazit תרם לפיתוח הגרסאות הראשונות.
+הקוד נכתב בעזרת כלי AI (GitHub Copilot ו-Claude Code). את הגרסאות הראשונות העברתי ל-Jonathan Gazit, שהעלה אותן ל-GitHub, ולכן הקומיטים הראשונים רשומים על שמו.
 
 ## יצירת קשר
 
